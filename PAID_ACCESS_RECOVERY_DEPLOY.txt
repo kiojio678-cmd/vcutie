@@ -1,0 +1,53 @@
+PAID ACCESS RECOVERY UPDATE
+===========================
+
+Purpose
+-------
+Use the restored SQLite database as the source of truth for ACTIVE paid access.
+Telegram Bot API cannot force-add a USER_ID into a private group/channel.
+This update therefore restores access safely by:
+1) checking each ACTIVE registered paid chat for each ACTIVE paid user;
+2) approving a pending join request when it exists;
+3) otherwise creating a tracked personal one-use invite for each missing chat;
+4) sending all missing-chat buttons to that paid user in one DM;
+5) never granting expired/revoked/cancelled users through this recovery flow.
+
+Automatic after /restore
+------------------------
+After a successful /restore, the bot stores paid_access_recovery_pending=1.
+After restart, one automatic recovery pass starts after 45 seconds.
+Default: ON.
+Optional Railway variable:
+PAID_ACCESS_RECOVERY_AFTER_RESTORE=0  -> disable only the automatic post-restore pass.
+
+Admin controls
+--------------
+Admin Panel -> Access & Groups -> Restore ALL Active Paid
+- Preview first
+- Confirm start
+- Recovery Status
+- Stop Recovery
+
+Command backup:
+/restorepaidaccess            -> preview
+/restorepaidaccess run        -> start in background
+/restorepaidaccess status     -> status
+/restorepaidaccess stop       -> request safe stop
+
+Rate limits
+-----------
+Default per-user delay: 1.00 seconds
+Default per-chat delay: 0.15 seconds
+Optional Railway variables:
+PAID_ACCESS_RECOVERY_USER_DELAY=1.00
+PAID_ACCESS_RECOVERY_CHAT_DELAY=0.15
+
+Safety
+------
+- Uses subscriptions.status='active' AND end_at > current UTC time.
+- ₹150 active -> registered ₹150 chats only.
+- ₹300 active -> registered ₹150 + ₹300 chats.
+- Expired users are excluded.
+- Existing members are not messaged.
+- Existing personal unused invites are replaced by the existing tracked invite system.
+- No automatic expiry/removal rule is changed by this update.

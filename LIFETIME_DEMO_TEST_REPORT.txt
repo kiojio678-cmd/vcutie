@@ -1,0 +1,14 @@
+Feature: BBC Lifetime + Album ₹275 Lifetime independent demos with protection
+- 7 minute demo after member joins using bot-issued one-person invite
+- Existing channel member => durable permanent record, no demo issued
+- Existing paid Lifetime entitlement => never kicked by demo expiry
+- Only own temporary trial membership may be removed after expiry
+- Paid purchase mid-demo prevents removal
+- Forwarded trial link to wrong user does not grant permanent registry entry
+- Missing chat member API response causes safe stop, never guessed absence
+- Known user ID scan is gradual, night batches 02:00-05:00 IST
+- Permanent registry stored in same Railway SQLite and separately mirrored to Turso
+- Dedicated Lifetime channel IDs excluded from regular expiry-removal helper
+- Admin revoke fails closed for current group members and preserves permanent registry
+- Automated tests: 186 passed and 28 subtests passed (offline); includes new module regression tests.
+- Not tested live against Telegram/Turso/Railway; no real users contacted or changed.

@@ -1,0 +1,14 @@
+PAID ACCESS RECOVERY BUTTON UPDATE
+
+Admin Panel now has a direct button:
+  🛟 Restore Paid Users (DB)
+
+Also visible in:
+  - Paid Members
+  - Access & Groups
+  - FULL BUTTON CENTER
+
+Flow:
+  Button -> Preview -> Confirm Restore -> Background recovery -> Admin summary
+
+Only DB-valid active paid users are targeted. Existing expiry/removal approval rules remain unchanged.

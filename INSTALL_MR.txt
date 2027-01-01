@@ -1,0 +1,56 @@
+INDIAN MASALA V39.1 - EXISTING RAILWAY SERVICE MINI APP
+====================================================
+Same repository, same Railway service, same domain and same PORT.
+This is the existing V39 read-only plan catalogue, not live preview streaming,
+checkout, account API or a new membership entitlement system.
+
+RECOMMENDED: Preserve your latest admin_web.py (GitHub method)
+1. Upload miniapp_catalogue.py and miniapp_catalogue.html to the active bot
+   repository root, beside admin_web.py and main.py.
+2. Open the EXISTING admin_web.py in GitHub editor. Immediately ABOVE its final
+   if __name__ == '__main__': ... statement, insert:
+
+from miniapp_catalogue import install as _install_v39_catalogue
+_install_v39_catalogue(app)
+
+   Do not delete or change any existing line. Commit once.
+   (If you use the automated installer below instead, do not also add manually.)
+3. Railway: keep python main.py as start command. Do not replace main.py,
+   Dockerfile, requirements.txt, payment modules or database volume.
+   Existing website must be enabled (WEB_ADMIN_ENABLED or USER_SITE_ENABLED).
+   No new environment variable is required for this patch when web is enabled.
+4. On the existing Railway HTTPS domain, visit /miniapp. Check /login still
+   uses the original login screen on its admin domain. /healthz still belongs
+   to the old server. If there is a dedicated existing customer domain, prefer
+   it for /miniapp rather than the admin domain.
+5. BotFather: /mybots > existing bot > Bot Settings > Main Mini App.
+   Set the actual HTTPS URL, including /miniapp. Configure the bot menu button
+   separately if desired. Menu names can vary by Telegram version.
+   Test before sharing https://t.me/Marathipaidbot?startapp=plan300 or other
+   links. Main channel post buttons are NOT rewritten by this patch.
+
+ALTERNATIVE: Local automated installer (preserves latest source)
+Copy install_miniapp_v39_1.py, miniapp_catalogue.py and miniapp_catalogue.html
+into a local clone of your existing bot repo. Run:
+    python install_miniapp_v39_1.py
+This inserts the WSGI integration once before the main guard. It checks the
+source shape, syntax and creates admin_web.py.pre_v391.bak. Do not commit the
+backup. Commit only admin_web.py and the two catalogue files. Do not run this
+installer after manually adding the same integration.
+
+OPTIONAL READY FILE: v32_ready/admin_web.py was prepared from the recovered
+V32 AllUpdates archive. Use ONLY if the deployed admin_web.py matches the old
+V32 source (apart from this patch). If unsure, use the recommended two-line
+method instead, to avoid losing newer admin features.
+
+ROLLBACK: remove the two integration lines and the two catalogue files. Restore
+local backup only if no newer changes have been made. Do not touch /data.
+
+LIMITS: Public read-only catalogue, eight plan cards, language and comparisons.
+It does not authenticate customers, expose private media, check real account
+status, create payments, or grant access. Plan prices are reference prices.
+Actual 14-group/2-group entitlements and lifetime validity are unverified; do
+not sell unverified access. Existing eligibility and payments stay in the bot.
+No live deployment, Flask import or Telegram browser test was performed here.
+Flask is included in the existing bot requirements but not in the test runtime.
+13 standard-library offline tests passed; Python and JS syntax checks passed.

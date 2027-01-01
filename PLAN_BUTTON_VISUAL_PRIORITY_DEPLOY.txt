@@ -1,0 +1,32 @@
+PLAN BUTTON VISUAL PRIORITY UPDATE
+=================================
+
+Goal
+----
+Make the ₹300 plan visually dominant and the ₹150 plan more compact.
+
+Telegram limitation
+-------------------
+Telegram Bot API does not support exact button width percentages such as
+100% vs 70%. The client controls actual rendering.
+
+Implemented closest reliable layout
+-----------------------------------
+- ₹300 plan: one full-row, prominent RECOMMENDED / ALL ACCESS button.
+- ₹150 plan: compact button sharing a row with a small Compare/Farak button.
+- Comparison screen clearly shows ₹300 Full Premium vs ₹150 single Marathi group.
+- Same visual hierarchy is applied in Redeem Code plan selection.
+
+Railway
+-------
+No NEW Railway variable is required for this UI update.
+Keep your existing variables unchanged.
+
+Existing optional access audit variable remains supported:
+ACCESS_AUDIT_AUTO_INTERVAL_MINUTES=15
+
+Deploy
+------
+Replace the running Python file with:
+final_demo_bot_group_v9_final_railway.py
+Then Redeploy/Restart the Railway service.

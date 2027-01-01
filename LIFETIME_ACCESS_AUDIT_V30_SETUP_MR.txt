@@ -1,0 +1,40 @@
+LIFETIME ACCESS AUDIT V30 — जुना Main Bot
+
+आधार: v27 Main Bot + v29 Membership Broadcast patch. नवीन Demo Bot बदलू नका.
+
+GitHub root मध्ये या 3 Python फाइल्स replace/upload करा:
+  final_demo_bot_group_v9_final_railway.py
+  lifetime_demo_protection.py
+  lifetime_access_audit.py
+जर सध्याची main Python फाइल v27 पेक्षा नवीन असेल तर ती पूर्ण overwrite करू नका;
+पहिले त्या नवीन source मध्ये हा छोटा diff merge करणे आवश्यक आहे.
+
+नवीन ENV आवश्यक नाही. Lifetime groups LIFETIME_PRODUCT_CHAT व आधीचे ENV वापरतात.
+सामान्य Paid registry मधील आधी Audit मधून वगळलेले सक्रिय groups स्वतंत्र Guard मध्ये येतात.
+चुकीचा/duplicate/reserved group ID असल्यास त्या group वर destructive action नाही.
+Bot ला संबंधित group मध्ये Admin, Invite Users, Restrict/Ban Members परवानगी असावी.
+Groups private आणि request-only invite वापरणे योग्य. जुने direct invite links अजून चालू असू शकतात.
+नवीन Lifetime links join-request links आहेत; विद्यमान valid entitlement check Request approve करतो.
+Bot कोणत्याही व्यक्तीला तिच्या Join Request शिवाय जबरदस्तीने group मध्ये add करत नाही.
+
+Railway deploy नंतर:
+  /lifetimeaudit       — Admin Panel: Lifetime Access Audit
+  /lifetimeaudit scan  — मर्यादित read-only live scan
+  /lifetimeaudit on    — स्वतंत्र auto-remove switch ON
+  /lifetimeaudit off   — स्वतंत्र auto-remove switch OFF
+सामान्य Access Audit Auto Remove switch OFF किंवा Maintenance ON असल्यास नवीन Guard removal करत नाही.
+Default: नवीन Lifetime Audit switch ON. Existing switches unchanged.
+
+सुरक्षितता:
+- प्रत्येक group ची पात्रता स्वतंत्र. ₹150/₹300 असल्याने Lifetime access मिळत नाही.
+- योग्य Lifetime entitlement, पूर्वीची वैध legacy protection, Manual Access आणि चालू Demo सुरक्षित.
+- Payment approval नोंद व entitlement जुळत नसेल तर review; payment/validity DB बदलत नाही.
+- सुरुवातीपासून Telegram ने पुष्टी केलेला नवीन join event आणि live membership + पात्रता recheck झाल्यावरच unauthorized new member remove केला जातो. किमान 30 सेकंद settle window, नंतर 60 सेकंद interval worker, मर्यादित batch; वेळ queue आणि Telegram API वर अवलंबून.
+- जुने किंवा join date अज्ञात असलेले unverified सदस्य report/review; आपोआप removal नाही.
+- Telegram Bot API संपूर्ण member list देत नाही: tracked joins आणि ज्ञात user IDs ची incremental live scan. Admin/Bots वगळले आहेत. Bot offline असताना miss झालेल्या events ला retroactive remove करण्याचा दावा नाही.
+- फक्त अनधिकृत group मधून kick (ban + unban). दुसऱ्या valid group चे membership/entitlement बदलत नाही.
+- Maintenance, DB failure, API failure, config conflict, Admin permission failure: skip removal.
+- नवीन module च्या tables मध्ये cutover व audit state सेव्ह. Railway volume जतन करा.
+- जुन्या demo manager ने केवळ सदस्य असल्यामुळे automatic lifetime entitlement/protection तयार करू नये म्हणून hook जोडला.
+
+Verification: 18 नवीन Offline tests, 13 Permanent Video Posting tests, 10 v29 Membership Broadcast tests पास. Actual Telegram/Railway deployment not tested. /lifetimeaudit मध्ये group IDs आणि switch status तपासा. Railway log: Lifetime access audit registered (prospective removal only).

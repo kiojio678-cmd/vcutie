@@ -1,0 +1,27 @@
+MAIN CHANNEL FORCE-PRIVATE REDIRECT FIX
+=======================================
+Main Channel ID: -1004356868649
+Bot username: @Marathipaidbot
+
+FIXED ROOT CAUSE
+----------------
+The previous global callback guard skipped Admin users before checking whether
+that callback was pressed inside a channel/group. Therefore when the Admin tested
+an older callback-style FREE DEMO button, Demo/Language UI could still render in
+the channel instead of opening the private bot.
+
+NEW RULE
+--------
+1. Non-private chat redirect is checked BEFORE Admin bypass.
+2. Old callback-style FREE DEMO -> https://t.me/Marathipaidbot?start=demo
+3. Old callback-style GET PREMIUM / Plan / Renew -> https://t.me/Marathipaidbot?start=premium
+4. New Main Channel posts already use URL deep-link buttons.
+5. Admin and normal users follow the SAME force-private rule in Main Channel.
+6. No Demo/Language/Payment user UI is allowed to render in Main Channel.
+
+EXPECTED TEST
+-------------
+Press FREE DEMO on the Main Channel post.
+Telegram must open @Marathipaidbot private chat. If this is the user's first
+bot deep-link session, Telegram may show a START button; pressing START sends
+the deep-link payload and continues the Demo flow privately.

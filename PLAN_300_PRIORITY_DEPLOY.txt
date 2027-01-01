@@ -1,0 +1,27 @@
+₹300 PLAN PRIORITY UPDATE
+========================
+
+What changed
+------------
+1. Premium purchase screen shows ₹300 Full Premium FIRST.
+2. ₹300 button is a full-width "RECOMMENDED" button.
+3. ₹150 Marathi remains available as the secondary option.
+4. Demo-completed users see the same ₹300-first purchase screen.
+5. Redeem Code purchase screen also shows ₹300 first as RECOMMENDED.
+6. Welcome/Help text tells users that ₹300 is recommended for full access while ₹150 Marathi remains available.
+7. Existing paid-customer behavior is unchanged:
+   - Active paid + Demo -> Premium validity/status, no Demo.
+   - Active paid + Get Premium -> Premium validity/status, no sales/payment push.
+8. Main Channel language/deep-link/private-chat behavior remains unchanged.
+
+Railway
+-------
+Replace the currently deployed final_demo_bot_group_v9_final_railway.py with the file in this ZIP and redeploy.
+Keep existing Railway variables, including:
+MAIN_CHANNEL_ID=-1004356868649
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1
+BOT_USERNAME=Marathipaidbot
+
+Safety / choice
+---------------
+₹300 is visually prioritized but ₹150 is not hidden or blocked. The user can still freely choose either plan.

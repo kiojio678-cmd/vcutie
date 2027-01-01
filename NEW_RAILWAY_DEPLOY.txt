@@ -1,0 +1,23 @@
+NEW RAILWAY DEPLOY - PAIRED TURSO RECOVERY BUILD
+================================================
+
+1. Stop the old bot and any old admin website. Keep a complete offsite backup.
+2. Deploy this project ZIP to ONE Railway service with ONE persistent volume.
+3. Mount the volume at /data, or adjust BOT_DATA_DIR and RAILWAY_LOCAL_DB.
+4. Keep your existing valid Railway Variables and existing Turso database.
+   Do NOT paste placeholder credentials and do NOT delete owner/operations in Turso.
+5. Required admin recovery login: ADMIN_WEB_USERNAME, ADMIN_WEB_PASSWORD (>=10 chars),
+   ADMIN_WEB_SECRET (>=32 chars).
+6. Optional recovery ENV: RECOVERY_PORTAL_ENABLED=1 and RECOVERY_MAX_UPLOAD_MB=128.
+7. Start command: python main.py
+8. If Turso is already paired but /data/railway_local.db is missing, ONLY the
+   recovery page will start on the Railway public HTTPS domain. The bot is OFF.
+9. Log in and upload a full matching users_backup_*.db.bundle.zip (not a single .db).
+   The database, journal, identity and Turso owner will be checked before restore.
+10. On success the recovery portal stops and the normal bot/admin web starts.
+11. Verify payment/demo history and current Turso validity with a test account.
+
+WARNING: If you have only Turso and NO matching local backup, you CANNOT safely
+replace all Railway-only history by copying Turso to a new installation. See
+RECOVERY_PORTAL_MARATHI.md. Do not run the bot directly while paired and missing
+its local database, and never run two copies with the same Telegram BOT_TOKEN.

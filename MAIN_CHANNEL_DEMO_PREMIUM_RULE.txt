@@ -1,0 +1,15 @@
+MAIN CHANNEL BROADCAST + SINGLE DEMO RULE
+=========================================
+
+1. Every NEW Main Channel post is automatically broadcast to every reachable bot user who does NOT currently have active paid Premium.
+2. Active ₹150 and active ₹300 Premium users are skipped.
+3. Free, Demo, Demo-completed, Expired, Grace, Removed-Premium, No-Premium-record and other reachable non-active-paid users may receive the broadcast.
+4. Every broadcast carries two buttons:
+   - 🎁 FREE DEMO
+   - 💎 GET PREMIUM
+5. If the user has NEVER completed the Demo, FREE DEMO follows the normal one-use Demo flow.
+6. If a Demo is active or its personal invite is still pending, FREE DEMO resumes that same Demo flow.
+7. If the user has ALREADY completed the Demo, pressing FREE DEMO never creates another Demo. The bot shows the recorded Demo date/time and routes directly to the Premium purchase hub with ₹150 / ₹300 choices.
+8. Only an Admin /resetdemo reset can make a completed user eligible for another Demo.
+9. GET PREMIUM always opens the Premium purchase/payment flow.
+10. Main Channel broadcasts remain deduplicated by source channel + message ID.

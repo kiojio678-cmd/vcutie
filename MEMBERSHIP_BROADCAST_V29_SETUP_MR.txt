@@ -1,0 +1,39 @@
+Indian Masala OLD Main Bot - v29 targeted channel membership broadcast
+
+हा बदल v27 च्या प्रत्यक्ष Source ZIP वर तयार केला आहे.
+
+1. OLD Main Bot च्या GitHub Repository Root मध्ये फक्त
+   channel_membership_admin.py ही नवीन फाइल Replace करा.
+   मुख्य Python फाइल, permanent_video_post.py, Support, Manual Access,
+   100+ Days, Payment, Turso किंवा New Demo Bot बदलण्याची गरज नाही.
+2. Railway Deploy करा. MAIN_CHANNEL_ID आणि BACKUP_CHANNEL_ID मध्ये
+   सध्या वापरलेले खरे ID असावेत. दोन्ही वेगवेगळे असणे आवश्यक.
+   जुन्या Bot ला दोन्ही Channels मध्ये Admin अधिकार असावेत.
+   BACKUP_AUDIT_ENABLED=1 (आधीपासून ON असल्यास बदल नको).
+3. OLD Bot च्या मुख्य Admin Account मधून /channelmembers पाठवा.
+   किंवा Admin Panel > Main & Backup Membership उघडा.
+4. Main Not Joined / Backup Not Joined / Both Not Joined निवडा.
+   पहिल्या 25 User IDs दिसतील; Download Not Joined CSV मधून पूर्ण
+   ताजी पुष्टी झालेली यादी (User ID, उपलब्ध नाव, Username) मिळेल.
+   Both म्हणजे दोन्ही Channels मध्ये सदस्य नसलेले लोक.
+5. Send Custom Broadcast निवडा. Bot ने विचारलेल्या संदेशावर Reply करून
+   स्वतःचा Text Reminder लिहा. Preview तपासा आणि Confirm Broadcast दाबा.
+   Sent, Failed, Skipped अशी अंतिम माहिती मिळेल.
+6. फक्त Bot ला आधीपासून माहिती असलेल्या, reachable आणि सहमती दिलेल्या
+   Users ना नोटीस पाठवली जाते. User /channelnotices_on ने सहमती देऊ शकतो;
+   /channelnotices_off ने बंद करू शकतो. CSV मध्ये कोण पात्र आहे ते दिसते.
+   प्रत्येक batch मध्ये कमाल 50; एक User वर 24 तास cooldown; पुढील batch
+   साठी पुन्हा Preview/Confirm. Broadcast पूर्वी Live Membership Check.
+   Unknown, stale, unchecked, blocked, opted-out यांना पाठवले जात नाही.
+   ही सुविधा फक्त manual Text Reminders साठी आहे; Auto Broadcast नाही.
+   /cancelchannelbroadcast ने draft रद्द करा.
+7. Telegram Bot API सर्व जुन्या Channel subscribers ची पूर्ण यादी देत नाही.
+   Bot DB मधील known IDs आणि प्राप्त join/leave events इतकीच व्याप्ती.
+   Scan next batch किंवा नियमित audit ने status हळूहळू ताजा होतो.
+   CSV खाजगी ठेवा.
+
+Offline validation:
+- 10 membership broadcast tests (SQLite + mocked Telegram) passed.
+- 13 existing permanent video posting tests passed.
+- Existing main source and permanent_video_post.py unchanged.
+- Live Telegram/Railway deployment not tested.

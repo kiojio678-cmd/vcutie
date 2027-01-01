@@ -1,0 +1,34 @@
+MAIN BOT PATCH - EXISTING TURSO ONLY
+
+The DEMO assistant service does NOT require Turso variables. Its own demo data,
+file_ids and delivery history go into Railway Volume SQLite.
+
+Main Bot owns payments, paid membership and EXISTING Turso credentials. The
+bridge uses Main Bot's existing Turso and creates ONLY a small isolated table:
+da_main_ticket_responses. It never edits member/payment tables.
+
+1. Upload BOTH files to the ROOT of the existing Main Bot GitHub repo:
+   - indian_masala_demo_bridge.py
+   - route_auth.py
+   DO NOT overwrite the main Python file, payment code or database_backend.py.
+2. In existing Main Bot Application setup, before .run_polling(), add:
+       from indian_masala_demo_bridge import install_main_bot_bridge
+       install_main_bot_bridge(application)
+   Replace 'application' with the real Application variable in existing code.
+   Do not create or start a second Application for the Main Bot token.
+3. ADD to the EXISTING Main Bot Railway service:
+       DEMO_BOT_TOKEN=YOUR_DEMO_BOT_TOKEN
+       DEMO_ASSISTANT_ADMIN_IDS=111111111,222222222,333333333
+       DEMO_BRIDGE_SECRET=YOUR_OWN_RANDOM_32_PLUS_CHARACTER_SECRET
+   The bridge secret MUST exactly match the value in Demo service.
+   KEEP existing Main Bot TURSO_DATABASE_URL, TURSO_AUTH_TOKEN unchanged.
+4. All three admins should start the EXISTING Main Bot before testing.
+5. When signed ticket arrives in Main Bot admin DM, reply TO that alert.
+   The bridge verifies signature + main bot identity + admin whitelist;
+   sends text reply via Demo Bot token. First valid reply wins via Main Turso.
+6. Payment screenshot is *not* a verified transaction. Use existing payment
+   verification and membership activation workflow ONLY.
+
+IMPORTANT: The Main Bot source code was not supplied. Exact insertion point,
+handler priority and compatibility with old handlers must be confirmed there.
+Do not deploy this patch blindly to the production Main Bot.

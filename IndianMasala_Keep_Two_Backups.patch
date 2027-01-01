@@ -1,0 +1,309 @@
+--- a/final_demo_bot_group_v9_final_railway.py
++++ b/final_demo_bot_group_v9_final_railway.py
+@@ -229,6 +229,10 @@
+ # copies were being retained beside the ZIPs (28 pairs by default). Free only
+ # byte-for-byte verified duplicate RAW backups before opening the live DB.
+ # This never touches the live DB/WAL, ZIPs, session files, or ENV archives.
++# Full-restore ZIP retention is separately limited to the TWO most recent
++# verified backups, regardless of any legacy LOCAL_BACKUP_KEEP=28 variable.
++# Existing snapshots are pruned on startup; a fresh full backup need not first
++# succeed when the volume is almost full.
+ if os.getenv("BACKUP_PRUNE_DUPLICATE_RAW", "1").strip().lower() in {"1", "true", "on", "yes"}:
+     try:
+         from storage_backup_safety import prune_redundant_raw_backups
+@@ -239,6 +243,17 @@
+                      _backup_prune_result['skipped'])
+     except Exception:
+         logging.exception("Safe backup duplicate pruning failed; no live data was touched")
++
++# Only recognized users_backup_*.db.bundle.zip backups in /data/database_backups
++# are eligible for retention cleanup. Never delete live DB, journal, WAL, SHM,
++# identity, Telegram messages, encrypted ENV, audit or manual-restore files.
++try:
++    from storage_backup_safety import prune_old_complete_backups
++    _keep_two_result = prune_old_complete_backups(
++        BACKUP_DIR, DATABASE.config.local_file.name, keep=2, apply=True)
++    logging.info("Latest-two database ZIP retention at startup: %s", _keep_two_result)
++except Exception:
++    logging.exception("Latest-two database ZIP retention could not finish; live data preserved")
+ 
+ TELEGRAM_API_ID = int(os.getenv("TELEGRAM_API_ID", "0") or 0)
+ TELEGRAM_API_HASH = os.getenv("TELEGRAM_API_HASH", "").strip()
+@@ -1563,6 +1578,11 @@
+     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+     path = os.path.join(BACKUP_DIR, f"users_backup_{stamp}.db")
+     bundle=DATABASE.backup(path)
++    # Do NOT delete any earlier snapshot or send this as a usable backup until
++    # the new bundle's required files and full ZIP CRCs have been validated.
++    from storage_backup_safety import is_valid_complete_bundle
++    if not is_valid_complete_bundle(bundle, DATABASE.config.local_file.name):
++        raise RuntimeError("New database backup is incomplete or has a ZIP integrity error; older backups were preserved")
+     # This bundle includes the primary database, paired validity journal, and
+     # identity metadata. After full CRC + SHA256 matching, the extra raw copy
+     # is redundant. Keep ZIPs; never delete the actual local database.
+@@ -1572,13 +1592,16 @@
+             logging.warning("Raw backup retained because bundle verification failed: %s", bundle)
+     except Exception:
+         logging.exception("Raw backup retained because bundle verification raised")
+-    # Keep a bounded local history. Delivery failure is visible in logs; configure
+-    # Railway volume backups too. Do not prune unrelated user files.
+-    keep=max(4,int(os.getenv('LOCAL_BACKUP_KEEP','28')))
+-    bundles=sorted(Path(BACKUP_DIR).glob('users_backup_*.db.bundle.zip'),key=lambda x:x.stat().st_mtime,reverse=True)
+-    for old in bundles[keep:]:
+-        raw=Path(str(old).removesuffix('.bundle.zip'))
+-        old.unlink(missing_ok=True);raw.unlink(missing_ok=True)
++    # Keep ONLY the two latest fully verified local database backup ZIPs.
++    # The older LOCAL_BACKUP_KEEP variable is deliberately ignored: previously
++    # configured values (such as 28) must not override the owner's two-file rule.
++    try:
++        from storage_backup_safety import prune_old_complete_backups
++        result = prune_old_complete_backups(
++            BACKUP_DIR, DATABASE.config.local_file.name, keep=2, apply=True)
++        logging.info("Latest-two database ZIP retention after backup: %s", result)
++    except Exception:
++        logging.exception("Latest-two backup retention failed; new backup was kept")
+     return bundle
+ 
+ 
+@@ -1634,8 +1657,9 @@
+         report = await asyncio.to_thread(storage_report, DATA_DIR)
+         await update.effective_message.reply_text(
+             "🗄️ STORAGE USAGE (read-only)\n\n" + report +
+-            "\n\nConfigured LOCAL_BACKUP_KEEP=" + os.getenv('LOCAL_BACKUP_KEEP', '28') +
+-            "\nRaw duplicates are removed only after ZIP verification."
++            "\n\nLocal database backup ZIP retention: latest 2 verified bundles." +
++            "\nOlder archives removed on startup/after new backup, only when 2 verified bundles exist." +
++            "\nEncrypted ENV and audit backups have separate retention settings."
+         )
+     except Exception:
+         logging.exception("Read-only volume storage command failed")
+--- a/storage_backup_safety.py
++++ b/storage_backup_safety.py
+@@ -1,16 +1,20 @@
+-"""Read-only storage diagnostics and verified removal of *redundant* raw backups.
++"""Storage diagnostics and two-backup retention with safety checks.
+ 
+ The live Railway SQLite database and all of its sidecars are NEVER targets.
+-Only database_backups/users_backup_*.db is eligible, and only when its
+-corresponding complete, CRC-checked .db.bundle.zip contains byte-for-byte
+-matching database content, the validity journal and identity marker.
+-
+-No bundle archives, ENV backups, audit snapshots or unrelated files are removed.
++When TWO healthy full restore archives exist, delete only older known
++scheduled backup archives and matching redundant raw copies. Also retire
++old orphan raw-only snapshots, but never in-progress or mismatched files.
++
++Unknown, damaged, ENV, audit and manual-restore files are never deleted.
+ """
+ from __future__ import annotations
+ 
+ import hashlib
++import json
+ import os
++import re
++import sqlite3
++import stat
+ from pathlib import Path
+ import shutil
+ import zipfile
+@@ -87,6 +91,185 @@
+         if apply and remove_verified_raw(raw, archive, live_db_basename):
+             report['removed'] += 1
+             report['freed_bytes'] += raw_size
++    return report
++
++
++# Only files generated by this bot's scheduled make_backup() are managed.
++# Lexicographic filename ordering equals timestamp ordering (including usec).
++_MANAGED_BUNDLE_RE = re.compile(
++    r'^users_backup_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:_\d{1,6})?\.db\.bundle\.zip$'
++)
++_MANAGED_RAW_RE = re.compile(
++    r'^users_backup_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:_\d{1,6})?\.db$'
++)
++
++
++def is_valid_complete_bundle(archive, live_db_basename):
++    """Check whole ZIP/CRC, SQLite headers and readable identity marker.
++
++    Checks main and journal SQLite quick_check in memory for normal-sized
++    databases; this is not a production restore drill. Required complete
++    companion files must have valid ZIP CRC and safe names.
++    """
++    archive = Path(archive)
++    if not live_db_basename.endswith('.db') or Path(live_db_basename).name != live_db_basename:
++        return False
++    if not archive.is_file() or archive.is_symlink():
++        return False
++    db = live_db_basename
++    journal = db + '.validity-journal.db'
++    identity = db + '.identity.json'
++    required = {db, journal, identity}
++    try:
++        with zipfile.ZipFile(archive, 'r') as zip_in:
++            entries = zip_in.infolist()
++            names = [i.filename for i in entries]
++            if not (len(entries) <= 4 and len(names) == len(set(names))
++                    and required <= set(names)
++                    and set(names) <= required | {'RESTORE.txt'}):
++                return False
++            total_bytes = 0
++            for entry in entries:
++                mode = entry.external_attr >> 16
++                if (entry.is_dir() or '/' in entry.filename or '\\' in entry.filename
++                        or stat.S_ISLNK(mode)):
++                    return False
++                total_bytes += entry.file_size
++                if total_bytes > 512 * 1024 * 1024 or entry.file_size > max(1, entry.compress_size) * 1000:
++                    return False
++            if zip_in.testzip() is not None:
++                return False
++            for filename, core_tables in (
++                    (db, {'users', 'subscriptions'}),
++                    (journal, {'pending', 'failures'})):
++                with zip_in.open(filename) as source:
++                    if source.read(16) != b'SQLite format 3\x00':
++                        return False
++                # Avoid writing temp files onto an almost full Railway volume.
++                # For current (5-10 MiB) DBs, validate genuine SQLite pages and
++                # required tables entirely in memory, not just the ZIP CRC.
++                if zip_in.getinfo(filename).file_size <= 32 * 1024 * 1024:
++                    check = sqlite3.connect(':memory:')
++                    try:
++                        if hasattr(check, 'deserialize'):
++                            payload = zip_in.read(filename)
++                            # The live DB is WAL-mode (SQLite header bytes
++                            # 18-19 are 2). sqlite3.deserialize into :memory:
++                            # cannot open WAL-format bytes without a WAL file.
++                            # Temporarily normalize *memory-only* header flags
++                            # to rollback journal mode; ZIP bytes stay intact.
++                            if payload[18:20] != b'\x01\x01':
++                                payload = payload[:18] + b'\x01\x01' + payload[20:]
++                            check.deserialize(payload)
++                            if check.execute('PRAGMA quick_check').fetchone() != ('ok',):
++                                return False
++                            tables = {row[0] for row in check.execute(
++                                "SELECT name FROM sqlite_master WHERE type='table'")}
++                            if not core_tables.issubset(tables):
++                                return False
++                    finally:
++                        check.close()
++            with zip_in.open(identity) as source:
++                marker = json.loads(source.read(64 * 1024).decode('utf-8'))
++                if not (isinstance(marker, dict) and marker.get('installation_id')
++                        and marker.get('source_sha256') and marker.get('phase') == 'ready'):
++                    return False
++            return True
++    except (OSError, zipfile.BadZipFile, EOFError, RuntimeError,
++            ValueError, KeyError, UnicodeError, json.JSONDecodeError, sqlite3.Error):
++        return False
++
++
++def prune_old_complete_backups(backup_dir, live_db_basename, *, keep=2, apply=False):
++    """Keep exactly the two newest verified full DB bundles, when possible.
++
++    Safety invariants:
++    * No deletion unless >=2 *complete verified* backups survive.
++    * Only old, recognized scheduled backup names inside database_backups.
++    * Paired raw .db files are deleted only if byte-for-byte verified against
++      the old ZIP. Orphans are removed only if older than both verified ZIPs.
++      Unknown, damaged, mismatched or in-progress files stay for manual review.
++    * Read-only dry-run with apply=False; safe to call on nearly-full volumes.
++    """
++    report = {'found': 0, 'verified': 0, 'kept': 0, 'deleted_zip': 0,
++              'deleted_raw': 0, 'deleted_orphan_raw': 0,
++              'freed_bytes': 0, 'skipped': 0,
++              'status': 'nothing_to_prune'}
++    folder = Path(backup_dir)
++    if keep < 2:
++        raise ValueError('At least two complete restore backups are required')
++    if folder.is_symlink() or not folder.is_dir():
++        report['status'] = 'backup_folder_unavailable'
++        return report
++    if not live_db_basename.endswith('.db') or Path(live_db_basename).name != live_db_basename:
++        report['status'] = 'invalid_live_db_name'
++        return report
++    candidates = sorted((p for p in folder.glob('users_backup_*.db.bundle.zip')
++                         if _MANAGED_BUNDLE_RE.fullmatch(p.name)),
++                        key=lambda p: p.name, reverse=True)
++    report['found'] = len(candidates)
++    valid = []
++    for bundle in candidates:
++        if not bundle.is_symlink() and is_valid_complete_bundle(bundle, live_db_basename):
++            valid.append(bundle)
++        else:
++            report['skipped'] += 1
++    report['verified'] = len(valid)
++    report['kept'] = min(keep, len(valid))
++    if len(valid) < keep:
++        report['status'] = 'not_enough_verified_backups_no_deletion'
++        return report
++    report['status'] = 'dry_run' if not apply else 'applied'
++    protected = set(valid[:keep])
++    protected_raws = set()
++    # Only verified old archives can be deleted; a damaged ZIP is retained for
++    # admin inspection rather than silently deleting the last salvageable copy.
++    for bundle in valid[keep:]:
++        if bundle in protected:
++            continue
++        raw = bundle.with_name(bundle.name.removesuffix('.bundle.zip'))
++        has_raw = raw.exists() or raw.is_symlink()
++        if has_raw and not is_redundant_verified_raw(raw, bundle, live_db_basename):
++            protected_raws.add(raw)
++            report['skipped'] += 1
++            continue
++        try:
++            bundle_size = bundle.stat().st_size
++            raw_size = raw.stat().st_size if has_raw else 0
++            if apply:
++                # Both paths have been verified. If deletion fails, the
++                # remaining archive is preserved and reported.
++                if has_raw:
++                    raw.unlink()
++                    report['deleted_raw'] += 1
++                    report['freed_bytes'] += raw_size
++                bundle.unlink()
++                report['deleted_zip'] += 1
++                report['freed_bytes'] += bundle_size
++            else:
++                report['freed_bytes'] += bundle_size + raw_size
++        except OSError:
++            protected_raws.add(raw)
++            report['skipped'] += 1
++    # Legacy interrupted jobs sometimes left a timestamped standalone raw .db
++    # without a ZIP. Only retire one if it is OLDER than both proven ZIPs,
++    # a matching ZIP does not exist, and its name cannot be the live DB name.
++    # New/in-progress raw files and unknown/mismatched companions stay safe.
++    oldest_kept_raw_name = valid[keep - 1].name.removesuffix('.bundle.zip')
++    for raw in sorted(folder.glob('users_backup_*.db')):
++        if (not _MANAGED_RAW_RE.fullmatch(raw.name) or raw.name >= oldest_kept_raw_name
++                or raw.name == live_db_basename or raw in protected_raws
++                or raw.is_symlink() or not raw.is_file()
++                or raw.with_name(raw.name + '.bundle.zip').exists()):
++            continue
++        try:
++            raw_bytes = raw.stat().st_size
++            if apply:
++                raw.unlink()
++                report['deleted_orphan_raw'] += 1
++            report['freed_bytes'] += raw_bytes
++        except OSError:
++            report['skipped'] += 1
+     return report
+ 
+ 
+@@ -150,9 +333,13 @@
+     parser.add_argument('--root', default='/data', help='Railway volume mount path')
+     parser.add_argument('--db-name', default='railway_local.db', help='paired local DB basename')
+     parser.add_argument('--apply', action='store_true', help='remove only verified redundant .db copies, NOT .bundle.zip files')
++    parser.add_argument('--keep-2', action='store_true', help='optionally prune old verified complete backup ZIPs; requires --apply to delete')
+     args = parser.parse_args()
+     print(storage_report(args.root))
++    if args.keep_2:
++        r2 = prune_old_complete_backups(Path(args.root) / 'database_backups', args.db_name, keep=2, apply=args.apply)
++        print(('CLEANED' if args.apply else 'DRY RUN') + ' latest-two complete ZIPs: ' + str(r2))
+     r = prune_redundant_raw_backups(Path(args.root) / 'database_backups', args.db_name, apply=args.apply)
+     print(('CLEANED' if args.apply else 'DRY RUN') + ' redundant raw backups: '
+           + ', '.join(f'{k}={_bytes_text(v) if k.endswith("bytes") else v}' for k, v in r.items()))
+-    print('Database, WAL, journal, identity and complete restore ZIPs are untouched.')
++    print('Live database, WAL, journal, identity, ENV/audit and Telegram backups are untouched.')

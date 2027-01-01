@@ -1,0 +1,62 @@
+LEGACY DOCUMENTATION ONLY — FOR EARLIER AUTO-BROADCAST BUILDS.
+DO NOT enable MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1 if you want Channel Post ONLY.
+Current instructions: MAIN_CHANNEL_BACKUP_BUTTON_MARATHI.md
+==================================================================
+
+MAIN CHANNEL -> NON-PAID AUTO BROADCAST
+Date: 2026-09-07
+
+WHAT THIS VERSION DOES
+======================
+1. Every NEW post from the configured Main Channel is detected automatically.
+2. The post is sent directly to every reachable bot user who is NOT currently Active Premium.
+3. Active ₹150 and Active ₹300 paid customers are skipped.
+4. Expired customers are currently treated as non-paid, so they receive Main Channel posts.
+5. Every user broadcast gets these two buttons:
+   - 🎁 FREE DEMO
+   - 💎 GET PREMIUM
+6. No Admin approval is needed in this first version.
+7. Edited channel posts are NOT re-broadcast.
+8. Source chat/message ID is logged so the same post is not intentionally broadcast twice.
+9. Admin receives a completion report: target / paid skipped / sent / failed.
+10. Existing Demo, Payment, Redeem, Premium, Expiry, Access Audit, Daily Update,
+    Join Request, Backup and Admin Panel logic is preserved.
+
+RAILWAY SETUP
+=============
+1. Run /backup before deployment.
+2. Replace final_demo_bot_group_v9_final_railway.py with the file in this ZIP.
+3. Do NOT delete /data/users.db or the Railway Volume.
+4. Add the existing bot to your MAIN FREE/RESTRICTED CHANNEL as Admin.
+5. In that channel send:
+      /chatid
+   The bot will show a number like:
+      -1001234567890
+6. Railway -> Variables -> add:
+      MAIN_CHANNEL_ID=-1001234567890
+      MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1
+7. Redeploy.
+8. Run /backtest from Admin.
+9. Make ONE test post in the Main Channel and verify:
+   - non-paid test user receives it;
+   - active paid test user does NOT receive it;
+   - Admin receives the broadcast report.
+
+OPTIONAL
+========
+MAIN_CHANNEL_BROADCAST_DELAY=0.05
+Default is 0.05 seconds between recipients. Normally keep the default.
+
+IMPORTANT
+=========
+PREMIUM_MAIN_CHAT_ID is your PAID Premium Main Channel.
+MAIN_CHANNEL_ID is the separate MAIN/FREE/RESTRICTED source channel.
+Do not put the paid channel ID into MAIN_CHANNEL_ID unless that is intentionally
+where you want source posts to come from.
+
+Protected content:
+The bot first tries Telegram message copy to preserve the post. If Telegram rejects
+copying because content is protected, this build falls back to re-sending common
+post types using the Telegram media file_id/text it received (text, photo, video,
+document, animation, audio, voice, sticker, video note, location, contact, dice).
+Always test your normal video/photo post type after deployment.

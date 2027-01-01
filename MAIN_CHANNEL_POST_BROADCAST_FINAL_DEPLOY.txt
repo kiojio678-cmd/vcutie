@@ -1,0 +1,75 @@
+LEGACY DOCUMENTATION ONLY — FOR EARLIER AUTO-BROADCAST BUILDS.
+DO NOT enable MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1 if you want Channel Post ONLY.
+Current instructions: MAIN_CHANNEL_BACKUP_BUTTON_MARATHI.md
+==================================================================
+
+MAIN CHANNEL POST + NON-ACTIVE-PAID BROADCAST — FINAL SETUP
+============================================================
+
+NEW FLOW
+--------
+Admin -> /panel -> Broadcast Center -> "Post to Main Channel"
+-> send Text / Photo / Video / Document to the bot
+-> preview
+-> "POST + BROADCAST"
+-> bot posts the exact Telegram message to MAIN_CHANNEL_ID
+-> bot adds:
+   [ FREE DEMO ]
+   [ GET PREMIUM ]
+-> bot directly broadcasts the same post to reachable users who are NOT currently active paid.
+
+WHO RECEIVES THE DIRECT BROADCAST
+---------------------------------
+YES:
+- Free users
+- Users who only started the bot
+- Demo not used users
+- Demo used/completed users
+- Expired users
+- Expired grace users
+- Removed/revoked users when they do not currently have an active paid subscription
+- No-premium-record users
+- Other reachable bot users without a current active paid subscription
+
+NO:
+- Current ACTIVE Rs150 paid customers
+- Current ACTIVE Rs300 paid customers
+- Admin account
+- Blocked/unreachable users
+
+DEMO BUTTON RULE
+----------------
+- Demo still available -> existing demo flow opens.
+- Demo already used -> NO second demo.
+  The bot shows the stored demo date/time and opens the Premium purchase screen.
+- GET PREMIUM -> existing Payment/Get Premium screen.
+
+MAIN CHANNEL SETUP
+------------------
+1. Add the bot as Admin in your Main Channel.
+2. Give it permission to Post Messages.
+3. In the Main Channel send: /chatid
+4. Copy the returned -100... ID.
+5. Railway -> Variables:
+   MAIN_CHANNEL_ID=-100xxxxxxxxxx
+   MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1
+6. Redeploy.
+
+PROTECTED / RESTRICT SAVING CONTENT CHANNEL
+-------------------------------------------
+This flow is designed for it.
+The source message is first received privately from Admin. The bot then publishes it to the protected Main Channel and broadcasts from the Admin source copy, so it does not need to copy protected content back out of the channel.
+
+DIRECT MANUAL CHANNEL POSTS
+---------------------------
+The older automatic listener is still enabled:
+- If you manually post directly inside MAIN_CHANNEL_ID, the bot will auto-broadcast that new post to non-active-paid users.
+- The direct broadcast gets FREE DEMO + GET PREMIUM buttons.
+- For buttons to also appear on the Main Channel post itself, use:
+  /panel -> Broadcast Center -> Post to Main Channel.
+
+SAFETY / DUPLICATES
+-------------------
+- Each channel post is logged by channel ID + message ID.
+- Duplicate delivery for the same post is blocked.
+- Broadcast completion report is sent to Admin.

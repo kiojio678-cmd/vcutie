@@ -1,0 +1,20 @@
+2026-10-16 Member audit extension validation
+
+Python byte-compilation: PASS
+Offline test suite: 176 passed, 28 subtests passed (12.64 seconds)
+No live Telegram, Turso, or Railway services were accessed in testing.
+
+Added backup_member_audit.py:
+- Up to 2 confirmed channel chat IDs (Backup + optional Indian Masala)
+- known-bot-user incremental polling, daytime idle handling, 02:00-05:00 IST larger batches
+- Telegram member event observations, admin CSV and paid/not joined reports
+- persisted Railway local SQLite audit table
+- optional namespaced Turso audit mirror (never touches paired owner/subscriptions)
+- nightly 04:45 IST snapshot of current Turso subscription validity and audit CSV,
+  plus original full Railway local restore-bundle backup
+
+Access/verification status never derives from stale audit cache. The existing
+new-user backup join gate remains unchanged. The Bot API cannot enumerate all
+historical channel subscribers: the audit covers known IDs + delivered events.
+Indian Masala numeric chat ID is not known. Environment defaults it to 0
+(unconfigured); do not guess it from an invitation URL.

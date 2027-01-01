@@ -1,0 +1,36 @@
+MAIN CHANNEL AUTO BROADCAST AUDIT
+Date: 2026-09-07
+
+BASE
+- BOT_FINAL_USER_FRIENDLY_DASHBOARD_PAYMENT_REDEEM.zip
+- Base Python lines: 19,932
+- Updated Python lines: 20,229
+
+NEW ONLY
+- MAIN_CHANNEL_ID environment variable.
+- MAIN_CHANNEL_AUTO_BROADCAST_ENABLED environment variable.
+- MAIN_CHANNEL_BROADCAST_DELAY optional environment variable.
+- main_channel_broadcast_log SQLite table.
+- Automatic fresh channel_post handler.
+- Non-paid audience query excludes current active subscriptions.
+- Active ₹150 / ₹300 customers skipped.
+- FREE DEMO + GET PREMIUM inline buttons on each direct broadcast.
+- Duplicate source message protection.
+- RetryAfter handling + unreachable-user marking.
+- Admin completion report.
+- Protected-content/common-media resend fallback.
+
+PRESERVATION CHECK
+- Old Python functions missing: 0
+- BotCommand literals: 113 -> 113; missing: 0; added: 0
+- Literal callback_data routes: 229 -> 229; missing: 0; added: 0
+- New functions added: 9
+- Python py_compile: PASS
+
+CURRENT BUSINESS RULE FOR THIS VERSION
+- Active paid now = subscription status='active' AND end_at > current UTC time.
+- Those users do NOT receive Main Channel automatic broadcasts.
+- Expired users DO receive them.
+- Admin account is excluded from the non-paid recipient loop and instead receives
+  the completion report.
+- No approval queue / advanced audience selector in this version.
