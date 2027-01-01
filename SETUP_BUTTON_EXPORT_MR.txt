@@ -1,0 +1,15 @@
+एकदाच Main Bot Button Sync setup (पूर्ण जुना Bot बदलू नका)
+
+1. या ZIP मधील सर्व फाइल्स Extract करा. तुमच्या सध्या चालू असलेल्या जुन्या Main Bot च्या GitHub मधून final_demo_bot_group_v9_final_railway.py डाउनलोड करून याच फोल्डरमध्ये ठेवा.
+2. INSTALL_BUTTON_EXPORT_WINDOWS.bat चालवा. OK आल्यावर फक्त खालील 3 फाइल्स जुन्या GitHub मध्ये Upload/Replace करा:
+   final_demo_bot_group_v9_final_railway.py
+   demo_main_button_export.py
+   demo_keyboard_sync.py
+   Installer/BAT GitHub मध्ये टाकण्याची गरज नाही.
+   Installer फक्त app.run_polling() पूर्वी 3 ओळी जोडतो. Syntax तपासतो. _sg_post_keyboard सापडला नाही तर मूळ फाइल बदलत नाही.
+3. Railway Deploy झाल्यावर जुन्या Main Bot च्या मुख्य ADMIN_CHAT_ID Account मध्ये /demobuttonsync पाठवा.
+4. Bot कडून आलेला DEMO_BUTTONS_V1:... पूर्ण Message नवीन Demo Bot ला Forward/Copy करा. ✅ Main Bot buttons synced दिसेल.
+5. दोन्ही Bots मध्ये एकच विद्यमान DEMO_BRIDGE_SECRET (किमान 32 अक्षरे) असणे आवश्यक आहे. कोणताही Token किंवा Secret export message मध्ये जात नाही.
+6. हा Sync एकदाच. Main Bot च्या Plan/Payment button किंवा 649 toggle मध्ये बदल केल्यावर पुन्हा /demobuttonsync आणि Forward करा. आधी पोस्ट केलेल्या संदेशांतील बटणे आपोआप बदलणार नाहीत.
+
+रोजच्या पोस्टसाठी जुना Bot वापरण्याची गरज नाही. जुना Main Bot चे payment, membership, access, Turso आणि support handlers जसे आहेत तसे राहतात.

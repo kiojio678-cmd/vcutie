@@ -1,0 +1,31 @@
+MAIN CHANNEL BACKUP BUTTON + CHANNEL-ONLY POST TEST REPORT
+===========================================================
+
+Changed:
+- Telegram Admin Panel -> Broadcast -> Post to Main Channel:
+  FREE DEMO, GET PREMIUM, JOIN THE BACKUP CHANNEL, WEBSITE, LANGUAGE.
+- Channel backup URL: MAIN_CHANNEL_BACKUP_LINK overrides BACKUP_GROUP_LINK;
+  previously supplied invite link is the fallback. Validate before posting.
+- Explicit POST TO MAIN CHANNEL confirmation, with NO private user broadcast.
+- If MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1, Admin publish is blocked to
+  avoid triggering the independently registered channel-post auto-listener.
+- Default auto broadcast flag changed to OFF; existing Railway ENV wins.
+- Manual admin /broadcastallusers confirmation workflow left unchanged.
+
+Verified locally:
+- Python syntax compilation: passed.
+- 7 focused tests for the 3 CTAs, URL validation, preview, one-channel-only
+  copy, zero user DM, and safe rejection when channel auto broadcast enabled.
+- All 131 offline unit tests: PASS.
+- ZIP archive check: perform after pack generation.
+
+Not tested: actual Telegram channel publication, permission of the bot to post
+on the user's channel, validity/current ownership of the given invite link,
+connection to user's Railway/Turso account, or reception by real users.
+
+Required ENV (replace invite only if this is not the backup channel):
+MAIN_CHANNEL_BACKUP_LINK=https://t.me/+9J1w-n0eolk5MzZh
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=0
+DAILY_CONTENT_UPDATE_ENABLED=0
+
+Do not replace the old Railway persistent volume or reset Turso pairing.

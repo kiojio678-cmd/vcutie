@@ -1,0 +1,20 @@
+Demo Rejoin Hardening verification
+=================================
+
+Python compile: PASS
+Pytest: 118 passed, 20 subtests passed
+
+Focused checks added:
+- Access/removal helper bans without immediate unban.
+- Demo expiry records a persistent rejoin block and revokes Demo links.
+- Maintenance pauses Demo removal and schedules a retry.
+- Fresh eligible Demo can intentionally clear an old Demo ban only when a pending Demo exists.
+- Confirmed paid delivery can clear the Demo ban.
+- Revoke-all candidate scan includes historical removed Demo invite links.
+
+Preservation comparison vs previous full ZIP:
+- BotCommand literals: 124 -> 124, missing 0
+- callback_data literals: 269 -> 269, missing 0
+- literal name= values: 27 -> 27, missing 0
+
+No live Telegram group was modified during offline tests.

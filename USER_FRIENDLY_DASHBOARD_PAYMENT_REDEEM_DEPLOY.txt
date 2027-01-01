@@ -1,0 +1,17 @@
+RAILWAY DEPLOY
+
+1. First run /backup from Admin.
+2. Replace only final_demo_bot_group_v9_final_railway.py with the file in this ZIP.
+3. Do NOT delete /data or the Railway Volume.
+4. Keep the same Railway ENV variables.
+5. Redeploy.
+6. Run /backtest.
+7. Test with a normal user:
+   - Home dashboard
+   - Demo button
+   - My Premium
+   - Payment/Get Premium
+   - Redeem Code
+   - ₹150 / ₹300 QR screens
+
+No new ENV variable is required for this UI update.

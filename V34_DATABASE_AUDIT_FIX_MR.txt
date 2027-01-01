@@ -1,0 +1,42 @@
+Indian Masala - OLD Main Bot V34 | 30 Nov 2026
+
+BASE: V33 (ChannelNoticeDiagnostics) + V32 root startup/DB mirror (unchanged).
+INSTALL: Take a backup of the existing persistent DB, then replace only the root
+channel_membership_admin.py in the current Old Main Bot GitHub repository.
+Commit and deploy the existing Railway service. Do not create a new DB, remove
+its volume, replace the startup file, change tokens/ENV, or deploy to New Bot.
+The test file is optional; it is not needed to run the bot.
+
+Database migration on startup:
+  backup_member_audit.last_error TEXT
+  backup_member_audit.failure_count INTEGER NOT NULL DEFAULT 0
+  backup_member_audit.next_retry_at TEXT
+The old columns and (chat_id,user_id) primary key are unchanged. Both channels
+already have independent statuses and timestamps per user. No duplicate columns
+are added to users or subscriptions. No existing row is deleted/reset. Existing
+local-first row mirror schema detection re-queues updated audit rows for Turso
+as JSON in its existing mirror table. No manual Turso SQL is required.
+
+Root cause fixed: V33 reports observed IDs from either channel but its scan
+selected only IDs from the main user-related tables. Event-only IDs could remain
+unchecked forever in the other channel. V34 selects the union of both sources,
+prioritizes missing observations, then due Unknown retries, then stale checks.
+Unknown / invalid participants remain Unknown, never falsely Not Joined.
+One immediate retry for transient network failures; subsequent failures record a
+bounded error category and retry later with backoff (10 min for network, 60 min
+for invalid/forbidden, progressive cap 6 hours). Telegram RetryAfter respected.
+Manual scan displays per-channel counts or the reason for zero attempts.
+Download CSV includes independent retry metadata for Main/Backup.
+
+After Railway deployment, open /channelmembers -> Scan next batch. Repeat only
+when the previous batch finishes. Compare Unchecked counts and scan details.
+Remaining Unknown cases can persist when Telegram cannot verify them. This
+cannot enumerate a complete channel subscriber list.
+
+No changes to payment, validity, premium access, video posting, or New Bot.
+V33 explicit user opt-in, live recheck, confirmation and limits remain.
+
+Offline verification: 19 V33 + 8 V34 tests passed (27 total); Python compile OK.
+Includes exact V32 local_cloud_mirror schema re-seed test using SQLite. No live
+Railway, Telegram or Turso credentials/database were accessed. Actual deployment
+and cloud sync are not verified. The code assumes the current root V32/V33 layout.

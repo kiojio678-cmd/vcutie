@@ -1,0 +1,84 @@
+INDIAN MASALA V12 - SAME EXISTING BROADCAST + PRIVATE GROUP VIDEO STORE
+
+EXPECTED BEHAVIOR
+1) ADMIN sends original full video + ORIGINAL caption ONCE to a separate PRIVATE STORAGE GROUP.
+2) NEW @Newdemovideobot is an ADMIN in that group; it auto-registers every video sent by one of ADMIN_IDS.
+   The Bot messages that Admin privately with Demo ID (e.g. g123) and deep link.
+   If the Bot cannot DM Admin, the short receipt appears inside the private storage group.
+3) ADMIN tells OLD Main Bot: /demoselect g123 (use the actual ID given by new bot).
+4) OLD Main Bot: /panel > Broadcast > Sub Group Posts > Post to Sub Group.
+5) Send PREVIEW PHOTO + SHORT GROUP CAPTION, review existing preview, Confirm.
+6) Existing Sub Group receives only that PHOTO/CAPTION plus WATCH FULL DEMO
+   and ALL existing Main Channel public plan/payment/demos buttons.
+7) Customer taps WATCH -> @Newdemovideobot -> Start if first use -> private video
+   via Telegram copyMessage FROM PRIVATE STORAGE GROUP. ORIGINAL caption remains.
+8) Video ID, Telegram customer User ID, requested/sent time & status persist in
+   Demo Assistant Railway SQLite /data; 4 IST backups, latest 2, restore unchanged.
+9) Purchase, payments, membership, verification and Turso remain OLD Main Bot only.
+10) NO additional broadcast wizard, NO uploading video to OLD Main Bot,
+    NO public auto posts / customer DMs, NO new Turso connection.
+
+SETUP PRIVATE STORAGE GROUP
+- Create ONE Private Telegram Group (different from Public Sub Group below).
+- Make @Newdemovideobot Admin so it can receive stored media and copy messages.
+- Send /storageid inside this group from an Admin to learn its numeric ID.
+- Add full videos with their ORIGINAL captions using an authorized Admin account.
+- Avoid anonymous admin posting because the Bot needs your Telegram User ID.
+- The private group must allow copying of stored messages; protected-source
+  messages cannot be copied by Telegram Bot API. Do not share group invite.
+- Group does not need the OLD Main Bot; only the NEW Demo Bot is needed there.
+
+NEW BOT GitHub ZIP: replace the NEW Assistant repository files with the provided
+v12 Demo Bot ZIP (NOT the old Main Bot source). Existing SQLite persists on
+same Railway Persistent Volume /data. This Bot requires no Turso ENV.
+
+NEW BOT Railway -- ADD/UPDATE (leave all other existing vars untouched):
+DEMO_STORAGE_GROUP_ID=-100REPLACE_WITH_PRIVATE_GROUP_CHAT_ID
+DEMO_POST_GROUP_ID=0
+ADMIN_IDS=5218050237,803653538,5227872013
+# Retain your existing DEMO_DB_PATH=/data/demo_delivery_history.sqlite3 etc.
+
+OLD MAIN BOT GitHub -- ONLY new file + TWO LINE CODE registration:
+- Upload old_main_demo_link.py to ROOT of existing old Main Bot repo.
+- Remove any older v7/v10/v11 install_demo_group_post(...) registrations.
+- In final_demo_bot_group_v9_final_railway.py main() BEFORE run_polling:
+
+    from old_main_demo_link import install_simple_demo_link
+    install_simple_demo_link(app, subgroup_keyboard_factory=_sg_post_keyboard)
+
+    logging.info("Starting Telegram polling now")
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+- The old Main Bot must ALREADY have native Broadcast > Sub Group Posts. This
+  was found in the Nov-21 main source. If the installed old source lacks it,
+  upgrade that native feature first; do not blindly deploy the snippet.
+
+OLD MAIN BOT Railway -- ADD/UPDATE:
+SUB_GROUP_ID=-1004399323204
+DEMO_ASSISTANT_USERNAME=Newdemovideobot
+DEMO_GROUP_POST_ADMIN_IDS=5218050237,803653538,5227872013
+
+Use existing private Group ID, NOT SUB_GROUP_ID, for DEMO_STORAGE_GROUP_ID.
+Old Main Bot needs posting permission in the Sub Group. New Demo Bot needs
+access to private video Storage Group. Existing button visibility toggles
+are read from Main Bot's own current _sg_post_keyboard().
+
+EXISTING VIDEO BEFORE NEW BOT WAS ADMIN IN STORAGE GROUP
+- If Group already had media, reply to its video from an Admin account with:
+  /savegroupdemo 01
+  Then use /demoselect 01 in OLD Bot, if Telegram makes that message available.
+- Otherwise re-send the video to Private Storage Group so the new Bot receives
+  a fresh group update and auto-registers it.
+
+NO NEW BOT NEEDS DEMO_STORAGE_CHANNEL_ID / DEMO_BRIDGE_SECRET FOR THIS PRIVATE
+GROUP DEMO DELIVERY FEATURE (but do NOT remove existing shared secret if the
+Support Bridge, signed links or backups use it).
+
+SECURITY / SCOPE
+- One bot cannot use another bot's file_id directly. Telegram's copyMessage
+  copies from source GROUP by message ID, preserving original caption.
+- Video bytes are NOT stored on Railway, only IDs, visitor activity and history.
+- Telegram reporting / content rules still apply; use media you have a right
+  and the relevant consent to distribute. Do not use this to evade moderation.
+- This is offline-reviewed code, NOT live-deployed; verify with one test user.
+- If a Telegram Bot token was exposed previously in logs, revoke it in BotFather.

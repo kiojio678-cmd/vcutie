@@ -1,0 +1,38 @@
+INDIAN MASALA LATEST-TWO-BACKUP RETENTION: OFFLINE TEST REPORT
+Date: 2026-10-19
+
+Changes:
+- Keep latest 2 complete local database ZIP bundles.
+- Execute safe pruning on startup and after each completed new backup.
+- Existing LOCAL_BACKUP_KEEP is overridden by a fixed keep=2 in patched bot.
+- Check backup ZIP CRC, required companion files/identity, SQLite quick_check
+  (memory-only) and known source-table names for normal 5-10 MiB databases.
+- Delete only recognized older local database backup archives/pairs.
+- Preserve unexpected/unverified files, active database + sidecars, encrypted
+  ENV backups, audit snapshots, Telegram copies and Turso.
+
+Executed offline:
+PYTHONPATH=. python -m pytest -q \
+  tests/test_retention_two_backups.py \
+  tests/test_recovery_restore.py \
+  tests/test_local_first_validity_outbox.py \
+  tests/test_secure_env_backup.py \
+  tests/test_bot_local_integration.py
+Result: 66 passed in 12.04 seconds.
+
+Coverage:
+- 5 valid backups reduced to 2; older ZIP and raw pairs removed.
+- Dry-run causes no deletion.
+- Corrupt latest archive skipped and retained for investigation.
+- Fewer than 2 valid backups => no archive deletion.
+- Unexpected raw mismatch preserved.
+- Known-named backup files only; unrelated files/symlinks left untouched.
+- Old orphan raw files removed only if two verified bundles survive.
+- New/in-progress raw files preserved.
+- Real DatabaseRouter-generated backup remains accepted and restorable.
+
+Not tested:
+- Live Railway /data storage or volume permissions.
+- Actual Railway deployment/restart or Telegram sends.
+- Live Turso connectivity.
+- Full end-to-end 400+ test suite.

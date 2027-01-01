@@ -1,0 +1,12 @@
+test_batch_50_50_25 (__main__.Tests.test_batch_50_50_25) ... ok
+test_cancel (__main__.Tests.test_cancel) ... ok
+test_maintenance_serial (__main__.Tests.test_maintenance_serial) ... ok
+test_opt_in_dedupe (__main__.Tests.test_opt_in_dedupe) ... ok
+test_rate_limit (__main__.Tests.test_rate_limit) ... ok
+test_restart_no_duplicate (__main__.Tests.test_restart_no_duplicate) ... ok
+test_worker (__main__.Tests.test_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.840s
+
+OK

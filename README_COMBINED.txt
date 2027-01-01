@@ -1,0 +1,26 @@
+V40 + V40.1 + V40.2 COMBINED (cumulative update)
+
+The four runtime files in this archive are byte-for-byte from V40.2, which supersedes V40 and V40.1. Do not upload older patches afterward. This is a root-level replacement patch, not a complete repository. The membership interface retains V39.3 and V39.4. Tests and documentation are optional for deployment.
+
+V40.2 - Broadcast and sync targeted regression fixes
+Base: IndianMasala_V40_1_Broadcast_Preview_Fix.zip; membership_interface.py unchanged from V40.
+Database adapter base: exact database_backend.py from supplied vcutie-main(4).zip.
+
+DEPLOY (same GitHub root where main.py / Dockerfile are located):
+1. Back up the existing code and persistent Railway data volume, including broadcast_queue_v40.sqlite3. Do not delete/reset the existing DB or queue. The queue is stored separately on the existing local DB's parent directory. Keep one bot process / one writable volume. A fresh queue file would not preserve consent or pending jobs.
+2. Replace final_demo_bot_group_v9_final_railway.py, priority_queue_v40.py and database_backend.py together. membership_interface.py is included unchanged (replace only if V39.3+V39.4 / V40 is not already installed). Tests / README do not need deployment.
+3. Keep existing Turso URL/token, volume, access and expiry settings. Keep LOCAL_FIRST_VALIDITY_ENABLED=1 for local-first behavior. Keep USER_WEB_ENABLED=0 and BotFather Main App disabled if already set. Do not re-enable Mini App. Do not change the existing start command.
+4. Deploy. Open a fresh /broadcastsettings in an opted-in test customer's own chat and choose Enable, then use /broadcastaudit all as admin and verify the count. A fresh /broadcastpreview is needed after redeploy. Old preview buttons are intentionally rejected. No real broadcast was performed by the tests.
+5. Send only a small consensual test notification, inspect /broadcastqueue, verify payment/access separately, and review Railway logs. If rollback is needed, restore all three previous source files together; keep the existing queue DB.
+
+WHAT CHANGED
+- One shared reachable/eligible count plus distinct opted-out / not-set counts. No silent migration of can_receive=1 into marketing consent. No real historical consent records found in supplied source. 723 candidates can still mean zero eligible recipients. Only users who choose optional notifications are eligible.
+- Voluntary notification settings in the private menu and /broadcastsettings; existing /broadcaston /broadcastoff remain. /broadcastaudit all displays eligibility counts without sending.
+- Preview-specific nonce, per-admin preview state, idempotent queue key, stale-preview rejection, same-preview retry if enqueue failed. Original copy_message path retained, and command text preserves Telegram entities. Recheck preference at atomic claim; skip unreachable/opted-out candidates. In-flight delivery cannot be recalled.
+- Batch 50, 15-second worker cadence, existing retry-after pause, durable queue. Completed recipient rows removed, job counters and preferences kept. Lost API ACK remains unconfirmed rather than blindly sending twice. Legacy cancelled pending rows cleaned; in-flight cancellation report waits until settled. Queue SQLite reads no longer take write locks, WAL enabled only on separate queue file.
+- Scheduled broadcast DB operations moved off event loop and retry with 60-second backoff through existing pending-schedule discovery. Permanently undeliverable admin reports no longer block subsequent reports.
+- Language segment lookup uses users.language directly without a full lifecycle rebuild; language count and send resolve consistently. Admin segment page rebuild and self-test history writes moved off event loop. Self-test-only locked/busy writes retry up to three attempts. DB adapter rolls back if opening a write transaction fails during state validation. Repeated identical runtime errors are throttled by existing 5-minute signature cache before logging.
+- In local-first mode: full Turso bulk sync at 00:30, 06:30, 12:30, 18:30 IST, plus existing startup/manual sync; pending validity outbox push every minute without a full remote pull. Bounded existing outbox batch; cloud errors retain pending rows. Existing essential payment/access behavior unchanged. Legacy non-local-first mode keeps original sync schedule. Selected low-priority jobs remain serialized as in V40. No claim of strict priority for every legacy scheduler or automatic broadcast.
+
+TESTS: 24 local tests passed, Python compile passed. To repeat in repository with original db_cursor.py and turso_validity.py: python -m unittest -v test_priority_queue_v40.py test_v402_regression.py
+Limitations: Tests use temporary SQLite, synthetic recipients and fake Telegram/cloud clients. Live Railway, real consent, all legacy handlers, real payment/group delivery and all lock errors have not been verified. Existing automated channel/content notification paths were not moved into this queue. Separate queue file is persistent on the volume; existing business backup/restore is not expanded in this patch. No paid data or entitlement changes. No claims of eliminating every possible database lock or platform rate limit.

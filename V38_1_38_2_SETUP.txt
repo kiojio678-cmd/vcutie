@@ -1,0 +1,31 @@
+V38.1 + V38.2 | Native Telegram Bot | Combined cumulative patch
+
+Both original ZIPs were inspected. V38.2 already incorporates the V38.1
+label changes; its interface file is kept byte-for-byte. The accompanying
+membership_preview.py is the unchanged V38 Telegram Bot Only integration.
+
+INSTALL (existing V37-integrated Old Main Bot):
+- Back up the two current Python files.
+- Add/replace membership_interface.py and replace membership_preview.py
+  in the existing bot folder. If V38 is already installed, only the
+  interface file needs replacement; keep a newer locally customized
+  preview module instead of overwriting it with this unchanged V38 copy.
+- Redeploy Railway. No new ENV, database reset, resync, or Mini App.
+- Run /membership and /membershipuistats in the bot.
+- Test main/subgroup plan deep links from a separate eligible test account.
+- Expect 300: 12 Groups / 45 Days; 649: Recommended / 14 Groups / 6 Months.
+- 649 plan details: Marathi + All Premium Groups.
+- Existing eligibility checks for 649 and 499 remain unchanged.
+- New posts use full-width 300 and 649 buttons; old posts are not edited.
+
+SCOPE AND LIMITS:
+- Group counts are display-only: actual access to 14 groups has not been
+  verified. Confirm entitlement configuration before advertising/selling it.
+- No change to payment or access, existing preview catalogue or mapping,
+  posting module, personal sender, or other bot features.
+- Use only lawful, non-explicit approved promotional previews.
+- Existing checkout is unchanged; this is not a Telegram Stars migration.
+- Offline tests: 63 executed, 62 passed, 1 skipped (host source not supplied).
+  Fake Telegram and temporary SQLite only; no live Railway/Turso/API test.
+- Requires the existing V37 integration in the main bot source. If V38 is
+  already operating, this is a drop-in UI update. Roll back using backups.

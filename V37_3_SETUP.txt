@@ -1,0 +1,11 @@
+V37.3 - Reuse approved non-explicit component previews for combo plans
+Base: V37.2. Replace only membership_preview.py in existing V37 installation.
+No new ENV, DB changes or resync required for existing indexed previews.
+750: SINGLE289 + ALBUM + BBC + optional existing COMBO + COMMON.
+550: ALBUM + BBC + optional existing COMBO550 + COMMON.
+Individual plans and their tags remain unchanged. Results are combined,
+deduplicated and ordered by latest storage message ID, not one per category.
+Existing batch and Watch More pagination remain. No combo-specific upload required.
+Existing payment/access rules not modified. Only approved non-explicit promotional
+previews should be registered; actual stored content was not inspected.
+/previewstatus should show V37.3. Offline: 38 tests passed. Live not tested.

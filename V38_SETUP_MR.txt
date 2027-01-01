@@ -1,0 +1,70 @@
+V38 | Native Telegram Bot Only
+
+BASE: V37.4 membership_preview.py and the V37 integration in the available
+V32-based host. This patch is for the existing Old Main Bot. Do not use it
+on the new demo bot. It does not contain or replace the main bot file,
+video_posting.py, local_cloud_mirror.py, left notification modules,
+credentials, payment code, or any database/volume.
+
+INSTALL:
+1. Back up current membership_preview.py and the repository.
+2. Add membership_interface.py to the same folder as membership_preview.py.
+3. Replace membership_preview.py with this ZIP's copy in the same folder.
+4. Redeploy Railway. No new ENV is required; keep current Storage ID, batch,
+   enabled flag and sessions. Do not delete the catalogue or repeat resync.
+5. /previewstatus should say V38 and retain the existing catalogue counts.
+6. /membership opens the new native interface. Test using your own account.
+   A plan opens details, then approved previews. Verify no checkout on selection.
+   Watch More: next page, no duplicate IDs. Compare: all eligible plans.
+   Test /start plan300, /start offer649, /start combo750 and public post links.
+7. /membershipuistats (admin private chat): UI actions since process restart;
+   not unique users, not verified purchases, not post-level conversion.
+8. Optional rollback: MEMBERSHIP_UI_ENABLED=0 then redeploy; or restore your
+   backed-up V37.4 membership_preview.py. No DB changes need to be reversed.
+   If the host functions are not found, the interface will not attach; V37
+   catalogue continues and /membership may be unavailable. Check deploy logs
+   for 'V38 native membership interface attached'.
+
+CUSTOMER UX:
+- Native Telegram buttons adapt to the user's Telegram theme. No custom gold
+  color can be forced on normal Telegram keyboards. Language prompts use
+  saved Marathi/Hindi/English setting; plan product names stay in English.
+- Main Channel and Sub Group use existing shared keyboard generation.
+  New posts: known monthly direct-payment shortcuts become plan-view links,
+  exact duplicate plan buttons are removed, known plan labels are shortened,
+  a compare button is added, unrelated demo/support/join buttons are retained.
+  Previously published messages are NOT bulk-edited; existing bot start links
+  open V38, but old external direct payment URLs are not changed by this patch.
+- First-time generic /start premium without a saved language still uses the
+  host's language flow. Direct plan payloads use the selected plan screen.
+- Existing paid-customer status menu is retained. Plan 649 new-member and
+  offer visibility, 499 renewal eligibility, and lifetime admin-only settings
+  are checked again before checkout. No assumed lifetime for 289.
+- View a plan, then a bounded batch of existing approved non-explicit previews.
+  Existing V37.4 catalogue/resync/mappings are reused. Preview content itself
+  was not inspected or moderated by this patch; use only lawful, non-explicit
+  approved promotional materials. Tags are not an automated moderation system.
+- Checkout is a separate intentional action; the host's existing checkout
+  helper is delegated to, NOT a new payment gateway or an access grant.
+  Telegram requires Stars for digital goods/services sold inside Telegram.
+  This patch does NOT implement Stars invoices, payment verification, refunds,
+  or migrate the old INR/QR routes. Use a compliant checkout before live
+  in-app digital sales. No change to real validity/access is made here.
+- Actual verified revenue/conversion, abandoned-cart reminders, persistent
+  attribution, covers uploaded from storage,  are NOT included. No automatic DMs or broadcasts added.
+
+MAPPING:
+150 -> MARATHI (30 days)
+300 -> MARATHI + PREMIUM (45 days)
+649 / eligible 499 -> MARATHI + PREMIUM (180 days)
+275 -> ALBUM
+289 -> SINGLE289 (Admin confirms validity and access)
+399 -> BBC
+550 -> ALBUM + BBC + optional COMBO550
+750 -> SINGLE289 + ALBUM + BBC + optional COMBO
+COMMON included for all; DISTINCT message IDs.
+
+VALIDATION:
+58 offline tests passed (41 V37.4 regressions + 17 V38 including static host
+source contract), fake Telegram and temporary SQLite; no live API, Railway,
+Turso or payment checks. 

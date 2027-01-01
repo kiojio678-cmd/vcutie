@@ -1,0 +1,31 @@
+V37.2 - Complete membership preview mapping
+Base: V37.1 resync module and available V37 READY host source (V32 main).
+Replace only membership_preview.py in the already-integrated repo; redeploy.
+No new ENV or database migration. Keep all existing ENV and database data.
+
+Existing purchase plan / approved non-explicit preview caption:
+150  #PREVIEW #MARATHI
+275  #PREVIEW #ALBUM
+289  #PREVIEW #SINGLE289
+300  #PREVIEW #PREMIUM
+399  #PREVIEW #BBC
+499  #PREVIEW #PREMIUM (eligible existing renewal only; no public menu change)
+550  #PREVIEW #COMBO550
+649  #PREVIEW #PREMIUM (eligible new users only)
+750  #PREVIEW #COMBO (only if configured in existing host)
+All  #PREVIEW #COMMON
+
+/previewstatus shows category totals, not counts of distinct plans.
+/previewresync indexes the most recent 200 posts bearing approved tags.
+/previewresync before ID scans older posts.
+For already reviewed and approved non-explicit video/photo posts without tags,
+/previewresync SINGLE289 START-END APPROVED or
+/previewresync COMBO550 START-END APPROVED (replace START-END with actual IDs).
+Maximum 500 IDs per range. Do not use for unreviewed or explicit content.
+No content or storage posts have been inspected or changed.
+Existing 289 manual fulfilment, payment, eligibility, renewal visibility,
+free demo, and separate posting/notification modules are unchanged.
+This update does not add previews to admin-only products or redeem-code orders.
+Offline: 34 tests passed; all 10 callback patterns checked against available host.
+Live Railway, Telegram and Turso verification not performed. Deployed host
+may differ from available V37 source. Verify /previewstatus version V37.2.

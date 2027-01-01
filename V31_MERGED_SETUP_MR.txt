@@ -1,0 +1,56 @@
+INDIAN MASALA - OLD MAIN BOT v31 - 30 November 2026
+Base: exact user upload vcutie-main(1).zip.
+Merged: v27 Permanent Video Posting + v29 Main/Backup Membership Broadcast
++ v30 Lifetime Access Audit + v31 two-way support reply restoration.
+
+जुन्या Main Bot साठी: GitHub च्या repository root मध्ये ZIP मधील files
+त्याच नावाने replace/upload करा. Folder paths जसेच्या तसे ठेवा.
+Installer किंवा manual Python code paste आवश्यक नाही.
+Railway वर नवीन deploy तपासा. जुना data volume किंवा Turso बदलू नका.
+
+Root Python files updated/added:
+final_demo_bot_group_v9_final_railway.py
+permanent_video_post.py
+channel_membership_admin.py
+lifetime_demo_protection.py
+lifetime_access_audit.py
+indian_masala_demo_bridge.py
+
+Existing route_auth.py and signed_video_links.py are unchanged from your upload.
+Do not change them or the shared DEMO_BRIDGE_SECRET.
+The archive also includes regression tests, GitHub workflow, and setup notes.
+
+OLD Bot Railway Variables (preserve all other variables):
+DEMO_ASSISTANT_ADMIN_IDS=5218050237,803653538,5227872013
+DEMO_BOT_TOKEN=<actual NEW Demo Bot token, NOT the OLD Bot token>
+DEMO_BRIDGE_SECRET=<exact same existing secret as NEW Bot, >=32 chars>
+
+NEW Bot remains unchanged for this support fix. Its existing MAIN_BOT_TOKEN
+must be the OLD Bot token and MAIN_BOT_USERNAME=Marathipaidbot.
+Use ADMIN_ALERT_MODE=main and matching ADMIN_IDS.
+Never put actual tokens or secrets in GitHub or send them in chat.
+
+Deploy test:
+1. OLD Bot: /demobridgestatus
+   Expect Demo Support Bridge v31: REGISTERED, Config: READY,
+   Reply access for this account: YES.
+2. Customer account: send a fresh test message to NEW Bot.
+3. OLD Bot admin: reply directly to the signed support alert (not a group post).
+4. Confirm that the customer receives the response in NEW Bot; reply again.
+5. OLD Bot: /videopoststatus, /channelmembers, /lifetimeaudit.
+6. Confirm existing manual access and 100+ days settings remain as before.
+
+Existing alerts can still be replied to if the original message was generated
+by the same Main Bot and signed with the same secret. A fresh ticket is best
+for the live verification. Config READY means settings exist, not proof of
+live Telegram delivery. If delivery fails, read the explicit bridge message.
+
+Tested offline: 14 support regression tests, 13 posting tests,
+10 membership broadcast tests, 18 lifetime audit tests (55 total).
+Telegram and Railway live delivery have not been tested.
+GitHub workflow checks these four test groups; enable a required status check
+in the repository if you wish to enforce it before merging updates.
+
+If your actual live repository includes additional edits made after the
+provided vcutie-main(1).zip and v30 patch, merge rather than blindly overwrite
+its main Python file. This bundle is grounded in the available base and patches.

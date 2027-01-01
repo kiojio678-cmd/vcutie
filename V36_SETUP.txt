@@ -1,0 +1,38 @@
+V36 - Personal Telegram sender for requested group-update notices
+Base: V35.3 left_group_notification.py (compatible with V35 tables).
+
+Replace left_group_notification.py and ADD left_personal_sender.py in the
+active Railway bot source directory, next to the existing Python module.
+Do not replace the host, local_cloud_mirror.py, or database. No schema migration.
+Existing LEFT_MEMBER_* IDs and link variables stay unchanged.
+
+New Railway variable:
+LEFT_MEMBER_DM_SENDER=personal
+
+Existing credentials: TELEGRAM_API_ID, TELEGRAM_API_HASH, PERSONAL_SESSION.
+For an independently logged-in sender account, set LEFT_MEMBER_PERSONAL_SESSION
+with its own authorized StringSession (optional, overrides PERSONAL_SESSION).
+LEFT_MEMBER_PERSONAL_ACCOUNT_ID is optional; recommended to verify sender ID.
+Keep session/API hash secret; never commit them to GitHub or send in chat.
+If other services use the same auth key concurrently, use a separate authorized
+session for this worker. Use a single bot replica with existing database volume.
+The existing host requirements already include Telethon >=1.44,<2.
+
+Test with a recipient account which has not previously claimed a delivery:
+1. Start the bot, run /groupupdates_on there.
+2. Send GROUP UPDATES ON directly to the personal sender's private chat, before leaving.
+3. Voluntarily leave one configured old group.
+4. Admin runs /leftgroupstatus. Sender: personal, Sent should increment on success.
+Consent in both channels is mandatory. Send GROUP UPDATES OFF or STOP to the
+personal sender (or /groupupdates_off in bot) to opt out. No fallback or resend.
+The personal chat must be among the most recent 100 dialogs, and the latest
+explicit consent command must be among its most recent 50 messages. Only that
+chat's messages are inspected; no member scraping or stored message content.
+A skipped or failed claimed delivery is not retried; existing delivery history
+is retained, including across sender changes. FloodWait/PeerFlood stop personal
+sending for this process; disable the feature and review account restrictions.
+To revert sender, set LEFT_MEMBER_DM_SENDER=bot and redeploy (no backfill).
+
+Personal messages contain ordinary clickable URLs, not bot inline buttons.
+Offline tests: 77 test executions passed (includes repeated inherited tests).
+No live Telegram, Railway or Turso test performed. Do not delete DB/volume.

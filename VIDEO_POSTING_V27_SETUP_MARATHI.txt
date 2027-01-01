@@ -1,0 +1,26 @@
+INDIAN MASALA - Permanent Video Posting v27
+
+या ZIP मध्ये 27-11-2026 रोजी दिलेल्या vcutie-main(1).zip च्या मुख्य Bot फाइलमध्ये Posting Hook आधीच जोडलेला आहे.
+INSTALL_ONCE.bat चालवण्याची गरज नाही. main.py, Dockerfile, Payment, Manual Access, 100+ Days, Channel Audit, Database/Turso व इतर कोड बदललेले नाहीत.
+
+1. ZIP Extract करा. vcutie-main मधील फाइल्स जुन्या GitHub Repository च्या त्याच root मध्ये Upload/Replace करा. Nested vcutie-main नावाचा दुसरा Folder बनवू नका.
+2. Existing Railway Variables, Volume, database, tokens आणि secrets कायम ठेवा.
+3. जुन्या Bot च्या Railway मध्ये हे योग्य असावे:
+SUB_GROUP_ID=-1004399323204
+DEMO_STORAGE_GROUP_ID=-1004430701682
+DEMO_ASSISTANT_USERNAME=Newdemovideobot
+DEMO_BRIDGE_SECRET=<नवीन Bot मधील सध्याची तीच किमान 32 अक्षरांची Secret Value>
+जर DEMO_GROUP_POST_CHAT_ID आधीपासून असेल तर तो SUB_GROUP_ID इतकाच असावा.
+4. Deploy करा. जुन्या Bot च्या ADMIN_CHAT_ID असलेल्या Admin Account वर /videopoststatus पाठवा.
+5. Storage Group मधील आधी Upload केलेल्या Video ची Copy Link जुन्या Main Bot ला पाठवा. उदाहरण: https://t.me/c/4430701682/140
+6. Photo + Caption किंवा फक्त Caption पाठवा, Preview तपासा आणि Publish दाबा. नवीन Bot मध्ये Original Video उपलब्ध असण्यासाठी त्याला Storage Group प्रवेश, समान Secret आणि signed-link समर्थित v20+ Code आवश्यक.
+7. ग्राहकाच्या Account वर Watch Full Demo तपासा. Telegram deep link पुन्हा Start दाखवू शकते; या अपडेटने Telegram चा नियम बदलत नाही.
+
+Future updates:
+- permanent_video_post.py, signed_video_links.py आणि main() मधील दोन ओळी कायम ठेवा.
+- /cancelvideopost ने Posting Draft रद्द करा. दुसरी Admin प्रक्रिया चालू असल्यास ती पूर्ण करा किंवा /cancel वापरा.
+- CHECK_AFTER_UPDATE.bat किंवा python install_permanent_video_post.py --check वापरा.
+- .github/workflows/video-post-guard.yml GitHub वर commit करा. Required Status Check स्वतंत्रपणे enable केल्यावरच merge रोखता येईल. Offline check deployment किंवा live Telegram delivery ची हमी नाही.
+- main.py root मधील final_demo_bot_group_v9_final_railway.py सुरू करतो. जुन्या nested copies मधून root overwrite करू नका.
+
+Verification: 13 mocked/offline unittest tests, source syntax and archive checks. Live Telegram/Railway deployment not performed. No database migration or new broadcast-to-customer behavior added. Use only authorized, consensual and policy-compliant media.

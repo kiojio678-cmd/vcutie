@@ -1,0 +1,18 @@
+Demo Safety 150 Scope Verification
+==================================
+
+Scope:
+- Permanent Demo termination: GROUP_CHAT_ID only (INR150/Demo group)
+- Persistent Demo rejoin protection: GROUP_CHAT_ID only
+- One-click invite revoke: GROUP_CHAT_ID only
+- Daily morning invite revoke: GROUP_CHAT_ID only
+- Admin website Demo Safety page/actions: GROUP_CHAT_ID only
+- INR300 main channel: excluded
+- BBC Lifetime group: excluded
+- Album Lifetime group: excluded
+- Other registered access groups: excluded
+
+Verification:
+- Python compile: PASS
+- Pytest: 123 passed, 20 subtests passed
+- Existing files preserved; new admin template/tests/docs added

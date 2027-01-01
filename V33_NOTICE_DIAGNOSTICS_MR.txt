@@ -1,0 +1,11 @@
+V33 - Main Bot channel notice diagnostics
+
+Only replace channel_membership_admin.py in the existing v32 Main Bot repository. No changes to main bot startup, payment, Turso, permanent video posting, or New Bot.
+
+1. Deploy. /channelmembers -> My reminder settings checks only your own account.
+2. /channelnotices or /channelnotices_on now also accepts exact plain-text commands (without Telegram BOT_COMMAND formatting). Users can enable/disable their own reminders using buttons.
+3. Broadcast Center -> Main/Backup/Both Not Joined now explains zero eligible recipients, including missing opt-in, disabled notices, unreachable/blocked and cooldown.
+4. Last audit issue includes sanitized Telegram exception detail. Check that the bot is admin in both configured channels and IDs are correct; unknown results are never treated as absent.
+5. Live membership rechecks, explicit per-user opt-in, opt-out, 24-hour cooldown, admin confirmation and max 50 per batch remain. Running the command as admin never enrolls all customers.
+
+19 offline membership tests passed with SQLite and simulated Telegram. No production database or Railway access. This update does not guarantee previously non-consenting customers become eligible.

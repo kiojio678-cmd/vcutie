@@ -1,0 +1,32 @@
+Re-run on exact combined runtime files with original repository test dependencies. All tests offline.
+
+test_batch_50_50_25 (test_priority_queue_v40.Tests.test_batch_50_50_25) ... ok
+test_cancel (test_priority_queue_v40.Tests.test_cancel) ... ok
+test_maintenance_serial (test_priority_queue_v40.Tests.test_maintenance_serial) ... ok
+test_old_empty_job_reclassified (test_priority_queue_v40.Tests.test_old_empty_job_reclassified) ... ok
+test_opt_in_dedupe (test_priority_queue_v40.Tests.test_opt_in_dedupe) ... ok
+test_preview_723_empty_consent (test_priority_queue_v40.Tests.test_preview_723_empty_consent) ... ok
+test_preview_and_enqueue_same_filter (test_priority_queue_v40.Tests.test_preview_and_enqueue_same_filter) ... ok
+test_rate_limit (test_priority_queue_v40.Tests.test_rate_limit) ... ok
+test_restart_no_duplicate (test_priority_queue_v40.Tests.test_restart_no_duplicate) ... ok
+test_worker (test_priority_queue_v40.Tests.test_worker) ... ok
+test_begin_state_error_releases_writer_lock (test_v402_regression.DbRegressions.test_begin_state_error_releases_writer_lock) ... ok
+test_push_only_no_pull (test_v402_regression.DbRegressions.test_push_only_no_pull) ... ok
+test_723_batches_and_final_removal (test_v402_regression.QueueRegressions.test_723_batches_and_final_removal) ... ok
+test_cancel_in_flight_retry_does_not_strand (test_v402_regression.QueueRegressions.test_cancel_in_flight_retry_does_not_strand) ... ok
+test_cancel_in_flight_waits_for_final_report (test_v402_regression.QueueRegressions.test_cancel_in_flight_waits_for_final_report) ... ok
+test_invalid_target_not_expanded (test_v402_regression.QueueRegressions.test_invalid_target_not_expanded) ... ok
+test_legacy_cancelled_retry_repair (test_v402_regression.QueueRegressions.test_legacy_cancelled_retry_repair) ... ok
+test_pending_sync_push_only (test_v402_regression.QueueRegressions.test_pending_sync_push_only) ... ok
+test_queue_read_during_writer (test_v402_regression.QueueRegressions.test_queue_read_during_writer) ... ok
+test_schedule_failure_deferred (test_v402_regression.QueueRegressions.test_schedule_failure_deferred) ... Scheduled broadcast 42 deferred (OperationalError)
+ok
+test_scheduled_enqueue_idempotent (test_v402_regression.QueueRegressions.test_scheduled_enqueue_idempotent) ... ok
+test_separate_preference_counts (test_v402_regression.QueueRegressions.test_separate_preference_counts) ... ok
+test_stale_confirm_cannot_send_new_preview (test_v402_regression.QueueRegressions.test_stale_confirm_cannot_send_new_preview) ... ok
+test_unsubscribe_before_claim (test_v402_regression.QueueRegressions.test_unsubscribe_before_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 4.377s
+
+OK

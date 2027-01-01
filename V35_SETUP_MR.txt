@@ -1,0 +1,53 @@
+INDIAN MASALA OLD MAIN BOT - V35 GROUP UPDATE NOTICES
+
+BASE: V32 AllUpdates READY + V34 Database Membership Fix. Changed-files patch only.
+
+1. Take a backup of current source and the persistent Railway database/volume.
+2. In the OLD MAIN BOT repository root, copy/replace these 3 files together:
+   channel_membership_admin.py (replace: V34 retained + V35 hook)
+   local_cloud_mirror.py (replace: three additional mirrored tables)
+   left_group_notification.py (new: independent module)
+   Optional: tests/test_left_group_notification.py for offline testing.
+3. Add the six LEFT_MEMBER_* variables in Railway > Variables from the chat.
+   Do not put private invite links in GitHub, and do not change existing secrets.
+   Default OFF if the enable variable is absent. Missing/invalid IDs or links
+   cause automatic notifications to remain OFF. Redeploy after ENV changes.
+4. The same old main bot must be an admin in each monitored old group and receive
+   chat_member updates. The original V32 entry point already uses Update.ALL_TYPES.
+   The IDs must be the exact configured Telegram chat IDs; no history scan.
+5. Each interested customer must have previously started this bot and run
+   /groupupdates_on in the bot's private chat. /groupupdates shows the setting;
+   /groupupdates_off revokes consent. Prior /channelnotices opt-ins are not migrated.
+6. Admin: /leftgroupstatus (private bot chat) shows configuration, consent count,
+   unique voluntary leavers per configured group, delivery outcomes and pause.
+7. Live test with one consenting account: opt in, wait until the next second,
+   voluntarily leave a configured old group, confirm two join buttons in the
+   private bot chat. Admin removals/bans and older events are ignored.
+   Repeat in a second old group: the same user should not get a second notice.
+
+Delivery: bot account only, not personal Telegram account. This patch does not
+modify the existing manual link sending/personal account workflow. No automatic
+DM for all group leavers; only individually opted-in, reachable and unblocked
+users whose consent predates the event. Each user has at most one reserved
+attempt across all configured groups, including failures/interrupted attempts.
+No auto retry or replay; this intentionally avoids duplicate/unsolicited DMs.
+Events received more than 15 minutes late are ignored. During a Telegram
+rate-limit pause, new events may be observed without sending. No catch-up sends.
+
+Database: additive local tables left_group_notice_preferences,
+left_group_notice_events, left_group_notice_delivery. Existing tables/data are
+not dropped, reset or overwritten. Existing optional Turso row mirror allowlist
+includes the new tables (mirror registration happens after startup schemas).
+The same persistent Railway volume must be retained for durable deduplication.
+Turso mirroring is asynchronous; a cloud mirror is not a guaranteed live backup.
+No separate SQL migration is required. Set LEFT_MEMBER_AUTO_DM_ENABLED=0 to disable.
+
+Verification: 13 V35 tests, 27 V34 audit/broadcast tests and 13 permanent video
+posting tests passed in the local offline environment (53 total). Actual SQLite,
+fake Telegram; no live Telegram, Railway, or Turso deployment was performed.
+No actual messages were sent. Invite-link validity/permissions not verified.
+
+Test commands from repository root:
+python -m unittest discover -s tests -p 'test_left_group_notification.py' -v
+python -m unittest discover -s tests -p 'test_channel*.py' -q
+python -m unittest discover -s tests -p 'test_permanent_video_post.py' -q

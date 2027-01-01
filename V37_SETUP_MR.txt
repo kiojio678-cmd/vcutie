@@ -1,0 +1,75 @@
+V37 — ONE STORAGE CHANNEL / MEMBERSHIP PREVIEW
+
+1) Telegram मध्ये स्वतंत्र PRIVATE CHANNEL तयार करा (Main, Backup किंवा paid group वापरू नका).
+   @Marathipaidbot ला Admin करा. या channel मध्ये फक्त तुमच्या मालकीची किंवा
+   वितरणाची परवानगी असलेली, अश्लील नसलेली promotional preview सामग्री ठेवा.
+   Paid full videos या preview catalogue मध्ये जोडू नका.
+
+2) Railway ENV (फक्त नवीन तीन variables, जुने variables बदलू नका):
+   MEMBERSHIP_PREVIEW_ENABLED=1
+   MEMBERSHIP_PREVIEW_STORAGE_ID=-100YOUR_CHANNEL_ID
+   MEMBERSHIP_PREVIEW_BATCH=3
+   Storage ID हा खरा numeric ID असणे आवश्यक आहे. Placeholder बदलल्याशिवाय feature चालणार नाही.
+   Batch 1 ते 5; default 3. Storage मधील एकूण post संख्येवर code limit नाही.
+
+3) INSTALLER PATCH (सर्वांत सुरक्षित):
+   membership_preview.py आणि install_v37.py सध्याच्या GitHub repository root मध्ये copy करा.
+   त्याच folder मधून python install_v37.py चालवा.
+   हा installer सध्याच्या main file आणि local_cloud_mirror.py मधील नेमक्या integration
+   anchors बदलतो; source वेगळा असेल तर थांबतो. .pre_v37.bak स्थानिक backup ठेवा.
+   फक्त खालील runtime files commit/upload करा:
+   - membership_preview.py
+   - final_demo_bot_group_v9_final_railway.py
+   - local_cloud_mirror.py
+   V35/V36 left_group_notification.py, left_personal_sender.py, channel_membership_admin.py
+   किंवा video_posting.py बदलू नका. Railway वर जुना DB आणि Volume कायम ठेवा.
+
+   READY ZIP (पर्यायी): जुन्या V32 main + V35 mirror वर pre-integrated तीन runtime files.
+   V36 ने या main file ला बदललेले नाही. तथापि त्यानंतर इतर patches ने main किंवा mirror बदलले
+   असतील तर READY वापरू नका; INSTALLER वापरा. जुना ENV/DB पुन्हा तयार करू नका.
+
+4) Deploy नंतर admin private Bot मध्ये /previewstatus वापरा.
+   Enabled: True | Storage config: valid | Database ready: True | Storage API: ADMIN OK
+   दिसल्यावरच पुढे जा. Channel ID मिळालेला नाही, तुम्ही तो ENV मध्ये भराल.
+
+5) Channel मध्ये नवीन video/photo/text post करताना caption/text मध्ये दोन्ही प्रकारचे tags:
+   #PREVIEW #MARATHI       -> 150
+   #PREVIEW #PREMIUM       -> 300 आणि 649
+   #PREVIEW #ALBUM         -> 275
+   #PREVIEW #BBC           -> 399
+   #PREVIEW #COMBO         -> 750
+   #PREVIEW #COMMON        -> सर्व वरील plans
+   #PREVIEW #MARATHI #PREMIUM -> एकच post दोन categories, duplicate नाही.
+   प्रत्येक video वर स्वतःचा caption/tag ठेवा. Album मध्ये caption पहिल्या item वरच असेल
+   तर केवळ तो item index होईल. Untagged posts पाठवले जाणार नाहीत. #PREVIEW हा स्पष्ट
+   publication-approval tag आहे; सुरक्षित promotional सामग्रीसाठीच वापरा.
+
+6) ग्राहक स्वतः Bot private chat मध्ये Plan निवडेल किंवा जुन्या समर्थित direct plan
+   start link वर क्लिक करेल. आधी जुना Payment/QR screen येईल; नंतर त्याच Plan चे सर्वात
+   नवीन approved previews (BATCH इतके) येतील. Watch more previews पुढील जुने previews देईल.
+   Free demo button मूळ Demo menu मध्ये नेतो. Purchase/verification/paid access पूर्वीप्रमाणेच.
+   Customer preview निवडी RAM session मध्ये; 30 मिनिटांनी किंवा restart झाल्यावर जुना Watch More
+   button expire होऊ शकतो. पुन्हा Plan निवडा. वेगळा plan निवडल्यास जुना button रद्द.
+
+7) Admin commands:
+   /previewstatus — tags नुसार counts, Bot admin check, DB ready, last error type.
+   /previewremove 123 — फक्त catalogue मधून storage message ID 123 disable.
+   Original post delete होत नाही. Caption वरून #PREVIEW काढून edit केल्यासही disable.
+   Telegram deleted posts साठी Bot ला हमखास event मिळत नाही; /previewremove वापरा.
+   जुन्या channel history चे automatic backfill नाही. Bot admin झाल्यानंतर नवीन post करा
+   किंवा जुना caption पुन्हा edit/repost करा (Telegram ने event दिल्यास index होईल).
+
+8) DB: membership_preview_content (source_chat_id,message_id,plan_tag,media_kind,enabled,updated_at).
+   Existing Turso row mirror allowlist मध्ये table जोडला आहे. प्रत्यक्ष media bytes, caption,
+   user watching history, customer ID, personal session इ. या table मध्ये साठवत नाही.
+   Channel post Telegram वर राहतो; copy_message वापरतो. Content-protection ON आहे, परंतु
+   कोणतीही copy protection पूर्ण हमी देत नाही. Telegram errors, unavailable posts किंवा rate
+   limit असल्यास प्रत्यक्ष delivery अयशस्वी होऊ शकते. API protection bypass केले जात नाही.
+
+9) चाचणी: python -m unittest discover -s tests -p 'test_v37_preview.py' -v
+   14 focused offline tests passed (synthetic SQLite आणि fake Telegram API).
+   Actual V32 main source compilation + installer idempotence passed. Live Railway,
+   Turso network, real Telegram आणि इतर सर्व जुने regression tests या turn मध्ये झालेले नाहीत.
+
+10) बंद करण्यासाठी MEMBERSHIP_PREVIEW_ENABLED=0 करून redeploy करा. DB table किंवा Volume
+    delete करू नका. जुन्या payment screens वर याचा परिणाम होऊ नये.

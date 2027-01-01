@@ -1,0 +1,46 @@
+V37.1 - Membership Preview Resync
+
+Installation: V37 must already be deployed. Replace only membership_preview.py
+in the same project path and redeploy Railway. Do not replace the main bot,
+local_cloud_mirror.py, payment, video posting, or V36 personal sender modules.
+No new ENV variables or database tables. Keep existing DB and Railway Volume.
+
+Existing ENV:
+MEMBERSHIP_PREVIEW_ENABLED=1
+MEMBERSHIP_PREVIEW_STORAGE_ID=-1005718839076
+MEMBERSHIP_PREVIEW_BATCH=3
+
+The history reader requires the existing TELEGRAM_API_ID, TELEGRAM_API_HASH,
+PERSONAL_SESSION and the Telethon dependency already present in V37's requirements.
+The logged-in personal account must already have access to the configured private
+storage channel; the bot must also be an admin. The reader does not join channels,
+send or forward messages, download media, or save raw caption or session data.
+Do not paste credentials into chat. All storage previews must be owned/licensed,
+non-explicit promotional materials individually reviewed for publication.
+
+Admin private bot commands:
+/previewresync                         - scan newest 200 posts; only approved tags
+/previewresync 4-10                    - scan inclusive range; only approved tags
+/previewresync MARATHI 4-10 APPROVED   - explicitly approve reviewed photo/video range
+/previewresync before 123              - scan older posts below supplied cursor
+/previewstatus                         - current counts and V37.1 version
+/previewremove 123                     - disable a post without deleting original
+
+For this user's existing 7 Marathi promotional previews, first run /previewresync
+(to index tagged posts and disable any hashtag-only test text found in that batch).
+If the seven posts have no approval tags, review all seven before using the explicit
+approval command. Range commands allow up to 500 IDs per invocation, catalogue
+size is not capped by the code. Reports count catalogue entries, not distinct media
+across all categories. A repeated import does not duplicate rows. Automatic resync
+preserves disabled entries and is a non-destructive import; it does not purge posts
+missing or untagged in the history (except identified hashtag-only test text).
+Use /previewremove for deleted/withdrawn posts. Later caption edits can change tags.
+New caption-tagged posts keep auto-indexing via existing V37 event handler.
+
+Resync only updates catalogue metadata; it does not automatically message customers.
+Existing customer plan selection and Watch More behavior is unchanged (newest first).
+All user-facing previews remain limited to reviewed, non-explicit promotional media.
+
+Verification: 26 offline tests passed (14 original V37 + 12 new focused tests;
+synthetic SQLite, fake Telegram and Telethon clients). Python compilation passed.
+Live Telegram, Railway, real Telethon credentials, and Turso network not tested.

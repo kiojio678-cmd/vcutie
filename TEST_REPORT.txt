@@ -1,0 +1,11 @@
+Validation: 2026-09-30
+Feature: Main Channel + private auto-broadcast Website purchase CTA
+Result: 102/102 offline tests passed.
+Python compile: PASS.
+Live Telegram/Railway delivery was not executed in this offline validation.
+
+2026-10-03 Expired access policy update
+- Full unittest suite: 108/108 PASS
+- Python compileall: PASS
+- New coverage: 36-hour grace, Maintenance removal lock, inbox-only Access Audit scheduled reporting, no scheduled expired approval-card push, expired member details inside Audit Inbox.
+- No live Telegram removal executed.

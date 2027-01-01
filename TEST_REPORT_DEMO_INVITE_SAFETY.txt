@@ -1,0 +1,8 @@
+Demo Termination + Invite Link Safety validation
+
+- Python compile: PASS
+- Full pytest suite: 112 passed, 20 subtests passed
+- Existing CommandHandler names preserved: 127/127; new commands added: 5
+- Existing literal callback IDs preserved: no missing callbacks; new callbacks added
+- Existing literal scheduled job names preserved; daily invite revoke job added
+- No live Telegram invite revocation was executed in tests.

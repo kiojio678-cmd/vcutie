@@ -1,0 +1,12 @@
+V38.3 native Telegram UI, cumulative V38.1 + V38.2 + label update.
+
+289 menu and existing public deep-link button: INR 289 - Mom Son - Lifetime - 2 Groups.
+Plan detail and comparison reflect the requested name and scope; admin confirmation is still required.
+Existing single289 deep link, preview category, eligibility and manual checkout remain unchanged.
+This changes display only. Confirm the actual lifetime validity and two-group entitlement before selling the plan. No group grants or payment changes are implemented by this patch.
+300 and 649 display settings are preserved. 649 access to 14 groups is not verified.
+New posts with the existing single289 button use a full-width row; existing posts are not edited.
+
+Install: if V38 is active, replace membership_interface.py only. The unchanged membership_preview.py is included for cumulative installation on the existing V37-integrated bot.
+Redeploy; test /membership and existing single289 deep link. No new ENV or database migration. No Mini App.
+Offline suite: 100 test executions, 97 passed, 3 skipped (optional host source unavailable); repeated inherited cases included. No live Railway or Telegram test.

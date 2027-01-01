@@ -1,0 +1,76 @@
+FINAL USER-FRIENDLY DASHBOARD / PAYMENT / REDEEM AUDIT
+Date: 2026-09-06
+
+BASE
+- Source: SILENT JOIN REQUEST INBOX final build
+- Base lines: 19,195
+- Final lines: 19,932
+
+USER-SIDE CHANGES ONLY
+1. Home dashboard simplified:
+   - Demo + Demo Status combined into one Demo button/flow.
+   - My Premium remains on Home.
+   - Renew Premium moved inside My Premium.
+   - Redeem Code removed from Home and kept inside Payment/Get Premium.
+   - Help + Language kept simple.
+
+2. Single normal Demo user flow:
+   - User-facing normal Demo is one-time.
+   - After completed Demo, future Demo presses route to the purchase-focused screen.
+   - Actual Demo date and time are read from the demos database record.
+   - Admin /resetdemo still intentionally allows a fresh Demo after Admin reset.
+   - Admin Marathi Demo override logic was not changed.
+
+3. Payment UX:
+   - Payment/Get Premium first shows the full included group list.
+   - ₹150 shows Paid marathi.
+   - ₹300 Full Premium shows all 11 included chats:
+     Paid marathi, Mom son paid, Paid mix, Premium Main Channel,
+     Red light paid, Role play, Spa paid, album (paid), paid long,
+     paid series, viral video (paid).
+   - Purchase screens do NOT show validity.
+   - Flow is Plan -> QR -> full payment -> screenshot -> automatic UTR/reference check.
+
+4. Partial-payment privacy:
+   - Partial/remaining/money-ledger breakdown remains Admin-only.
+   - User-facing purchase screens always show full ₹150 / ₹300 options.
+   - If a partial amount is internally recorded, the user receives only a generic
+     payment-verification message; received/remaining figures are not shown.
+
+5. Redeem Code UX:
+   - Payment/Get Premium -> Redeem Code.
+   - Redeem screen says user may send an existing code directly.
+   - Buttons: Purchase ₹150 Code / Purchase ₹300 Code.
+   - Code purchase screen shows the same complete included-group details.
+   - Free-text redeem input is accepted while the Redeem screen is open.
+
+PRESERVATION AUDIT
+- Old functions missing: 0
+- Commands: 115 -> 115 (missing 0, added 0)
+- Literal callback routes/buttons: 228 -> 228 (missing 0, added 0)
+- Scheduled job names: 10 -> 10 (missing 0, added 0)
+- Command fingerprint unchanged:
+  62bbcecd050cd769dd07b215ab77a6aad6b37a7b23d4689080441634900d190e
+- Button fingerprint unchanged:
+  f55c7cd578cf45e65a82e62ca7eead54893fa37c37c67b6b8ddcc099000adaee
+- Existing button preservation self-test baseline refreshed to the already-current
+  228-route base fingerprint; no callback route was added or removed by this UX update.
+- Python compile: PASS
+
+NOT CHANGED
+- Admin Panel business logic
+- Gmail / Paytm verification
+- OCR engine logic
+- Money Ledger / Admin partial-payment accounting
+- ₹150 / ₹300 activation rules
+- Renewal pricing rules
+- /give300
+- paid invite tracking
+- expiry +7 day Admin approval rules
+- Access Audit
+- member sync
+- broadcasts / daily update
+- Silent Join Request Inbox
+- /where live membership check / auto join approval
+- backup/restore
+- scheduled jobs

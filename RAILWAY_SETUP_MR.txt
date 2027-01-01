@@ -1,0 +1,18 @@
+Indian Masala - Railway 504 Gateway Timeout / mise python@3.13.17 workaround
+
+Problem in uploaded log:
+- tesseract-ocr install succeeded.
+- Railpack mise tried to download python 3.13.17 from GitHub and got HTTP 504.
+- Build exited before app code started.
+
+Fix:
+1) Copy Dockerfile and .dockerignore (not their containing folder) to the project's build root, next to main.py and requirements.txt.
+2) If deploying via GitHub, commit/push these two files to the same branch Railway deploys.
+3) Railway -> your Service -> Settings -> Build: use Dockerfile builder if the UI exposes builder selection.
+4) Railway auto-detects a root-level file named exactly 'Dockerfile' (capital D). Check Build Logs for 'Using detected Dockerfile!'.
+5) If using a non-standard path/root directory, match Railway's root directory setting or configure RAILWAY_DOCKERFILE_PATH.
+6) Redeploy the newest source commit. If logs still say 'install mise packages: python', Railway is still not using this Dockerfile.
+7) Retain current Bot/Turso ENV and persistent /data volume. Do not delete or overwrite the database.
+
+Dockerfile uses Python 3.13-slim and apt tesseract-ocr. No new Railway ENV variables are needed solely for this fix.
+Any later pip or runtime errors would be a separate issue.
