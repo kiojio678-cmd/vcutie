@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Demo Safety 150{% endblock %}
+{% block content %}
+<div class="title"><div><h1>&#128737; Demo Safety - INR150 Group Only</h1><p>Permanent Demo termination, rejoin protection and invite-link revoke are hard-scoped to the INR150/Demo group. INR300, BBC, Album and Lifetime groups are never touched here.</p></div></div>
+
+<div class="metrics compact">
+  <div class="metric"><span>Scope Chat ID</span><b style="font-size:18px">{{ scope_chat_id or 'Missing' }}</b></div>
+  <div class="metric"><span>Active tracked INR150 links</span><b>{{ active_links }}</b></div>
+  <div class="metric"><span>Permanent Demo terminations</span><b>{{ terminated }}</b></div>
+</div>
+
+<div class="grid">
+  <div class="card danger-card">
+    <h2>Terminate Demo by User ID</h2>
+    <p class="muted">The user will never receive another Demo unless Admin explicitly re-enables it. Telegram removal/rejoin protection applies only to {{ scope_chat_id }}.</p>
+    <form method="post" action="{{ url_for('demo_safety_terminate') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="user_id" inputmode="numeric" placeholder="Telegram User ID" required>
+      <input name="reason" placeholder="Reason (optional)" style="min-width:260px">
+      <button class="danger">Terminate Demo</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Re-enable Demo</h2>
+    <p class="muted">Turns off permanent termination only. Existing cooldown/history remains.</p>
+    <form method="post" action="{{ url_for('demo_safety_restore') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="user_id" inputmode="numeric" placeholder="Telegram User ID" required>
+      <button>Re-enable Demo</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>INR150 Invite Safety</h2>
+  <p><strong>Daily revoke:</strong> {{ daily_enabled }} at {{ daily_time }} IST</p>
+  <p class="muted">One-click and daily revoke operate only on bot-created/tracked invite links whose chat_id equals {{ scope_chat_id }}. Other groups are explicitly excluded.</p>
+  <form method="post" action="{{ url_for('demo_safety_revoke_all') }}" onsubmit="return confirm('Revoke all tracked INR150/Demo invite links now?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="danger">Revoke ALL INR150/Demo Invite Links</button>
+  </form>
+  {% if last_run %}<p class="muted">Last run #{{ last_run[0] }} - {{ last_run[1] }} - total {{ last_run[3] or 0 }}, revoked {{ last_run[4] or 0 }}, invalid {{ last_run[5] or 0 }}, failed {{ last_run[6] or 0 }} - {{ last_run[2]|dt }}</p>{% endif %}
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Track User</h2>
+  <form method="get" action="{{ url_for('demo_safety') }}" class="search">
+    <input name="user_id" value="{{ user_id }}" inputmode="numeric" placeholder="Telegram User ID">
+    <button>Track</button>
+  </form>
+  {% if selected %}
+    <div class="metrics compact">
+      <div class="metric"><span>User ID</span><b style="font-size:18px">{{ selected.uid }}</b></div>
+      <div class="metric"><span>Termination</span><b style="font-size:18px">{{ 'ON' if selected.term and selected.term[0] else 'OFF' }}</b></div>
+      <div class="metric"><span>Rejoin protection</span><b style="font-size:18px">{{ 'ON' if selected.block and selected.block[0] else 'OFF' }}</b></div>
+    </div>
+    <p><strong>User:</strong> {% if selected.user %}{{ selected.user[1] }} {{ selected.user[2] }} @{{ selected.user[3] }}{% else %}Not found in users table{% endif %}</p>
+    <p><strong>Demo rows:</strong> {{ selected.demos[0] or 0 }} | joined {{ selected.demos[1] or 0 }} | pending/active {{ selected.demos[2] or 0 }}</p>
+    {% if selected.term %}<p><strong>Terminated:</strong> {{ selected.term[1]|dt }} | {{ selected.term[2] }}</p>{% endif %}
+    {% if selected.block %}<p><strong>Block:</strong> {{ selected.block[1]|dt }} | {{ selected.block[2] }}{% if selected.block[3] %} | cleared {{ selected.block[3]|dt }} ({{ selected.block[4] }}){% endif %}</p>{% endif %}
+    <div class="tablewrap"><table><thead><tr><th>Purpose</th><th>Created</th><th>Status</th><th>Revoked</th><th>Link</th><th>Reason/Error</th></tr></thead><tbody>
+      {% for r in selected.links %}<tr><td>{{ r[0] }}</td><td>{{ r[1]|dt }}</td><td>{{ r[2] }}</td><td>{{ r[3]|dt }}</td><td class="wrap"><code>{{ r[4] }}</code></td><td class="wrap">{{ r[5] }} {{ r[6] }}</td></tr>{% else %}<tr><td colspan="6">No tracked INR150/Demo links for this user.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endif %}
+</div>
+
+<div class="grid" style="margin-top:16px">
+  <div class="card"><h2>Recent Permanent Terminations</h2><div class="tablewrap"><table><thead><tr><th>User ID</th><th>Active</th><th>Terminated</th><th>Reason</th><th>Restored</th></tr></thead><tbody>{% for r in recent_terms %}<tr><td><a href="{{ url_for('demo_safety',user_id=r[0]) }}">{{ r[0] }}</a></td><td>{{ r[1] }}</td><td>{{ r[2]|dt }}</td><td class="wrap">{{ r[3] }}</td><td>{{ r[4]|dt }}</td></tr>{% else %}<tr><td colspan="5">No records.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h2>Web Action Queue</h2><div class="tablewrap"><table><thead><tr><th>ID</th><th>Action</th><th>User</th><th>Status</th><th>Created</th><th>Completed</th><th>Result</th></tr></thead><tbody>{% for r in actions %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] or '-' }}</td><td>{{ r[3] }}</td><td>{{ r[4]|dt }}</td><td>{{ r[5]|dt }}</td><td class="wrap">{{ r[6] }}</td></tr>{% else %}<tr><td colspan="7">No actions yet.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

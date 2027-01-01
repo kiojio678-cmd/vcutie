@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}One-Row Member Report · Premium Admin{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>📋 One Row / User ID</h2>
+  <p>Marathi ₹150, BBC, Album ₹275 demos · paid plans · Backup / Indian Masala membership.</p>
+  <p><strong>Known IDs:</strong> {{total}} &nbsp; · &nbsp;
+     <strong>Pending cache updates:</strong> {{pending}}</p>
+  <p><small>हे फक्त reporting cache आहे; प्रत्यक्ष Paid access किंवा removal यावर आधारित नाही.
+  <em>Unchecked</em> म्हणजे Not Joined नाही. 'recorded_active' म्हणजे ऐतिहासिक नोंद, live verification नाही.</small></p>
+  {% if notice %}<div class="flash error">{{notice}}</div>{% endif %}
+  <form action="{{url_for('member_overview')}}" method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin:15px 0">
+    <input name="q" placeholder="Telegram User ID / Name / Username" value="{{q}}" style="min-width:220px;flex:2">
+    <select name="filter" style="min-width:170px;flex:1">
+      {% for key,label in [('all','All users'),('paid','Active paid'),('lifetime','Lifetime'),('backup_missing','Backup not confirmed')] %}
+      <option value="{{key}}" {% if group==key %}selected{% endif %}>{{label}}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">🔎 Search</button>
+    <a href="{{url_for('member_overview_csv')}}" style="padding:10px 13px;border-radius:7px;background:#203b66;color:#fff;text-decoration:none">📥 Download ALL CSV</a>
+  </form>
+  <p style="font-size:13px;opacity:.8">Displaying up to 200 matching rows. CSV exports all indexed known users (with fresh pending changes).</p>
+  <div style="max-width:100%;overflow-x:auto;border:1px solid #45506a;border-radius:9px">
+  <table style="min-width:1500px;width:100%;white-space:nowrap">
+    <thead><tr>
+      <th>User ID</th><th>Username</th><th>Marathi ₹150 Demo</th><th>BBC Demo</th>
+      <th>Album ₹275 Demo</th><th>Regular Paid</th><th>Paid Status</th><th>BBC Paid</th>
+      <th>Album Paid</th><th>Marathi ₹150 Group</th><th>Marathi ₹300 Group</th>
+      <th>BBC Group</th><th>Album Group</th><th>BBC Permanent</th><th>Album Permanent</th>
+      <th>Backup</th><th>Indian Masala</th><th>Refreshed UTC</th>
+    </tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td><code>{{r.user_id}}</code></td><td>{{r.username}}</td>
+      <td>{{r.marathi_150_demo}}</td><td>{{r.bbc_demo}}</td><td>{{r.album_275_demo}}</td>
+      <td>{{r.regular_paid_plan or '—'}}</td><td>{{r.regular_paid_status}}</td>
+      <td>{{'Yes' if r.bbc_lifetime_paid else 'No'}}</td>
+      <td>{{'Yes' if r.album_lifetime_paid else 'No'}}</td>
+      <td>{{r.marathi_150_group}}</td><td>{{r.marathi_300_group}}</td>
+      <td>{{r.bbc_group}}</td><td>{{r.album_275_group}}</td>
+      <td>{{'Yes' if r.bbc_permanent else 'No'}}</td>
+      <td>{{'Yes' if r.album_permanent else 'No'}}</td>
+      <td>{{r.backup_channel}}</td><td>{{r.indian_masala}}</td>
+      <td>{{r.refreshed_at[:19]}}</td></tr>
+    {% else %}<tr><td colspan="18">No member records yet. Retry once the index refreshes.</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

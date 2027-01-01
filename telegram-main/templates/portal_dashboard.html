@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>My Premium</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='portal.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="portal-kicker">TELEGRAM USER SECTION</div>
+    <h1>👋 {{ snap.user.get('first_name') or 'Premium User' }}</h1>
+    <div class="muted">Login नाही • Telegram ID आपोआप ओळखली आहे</div>
+    <div class="idchip">🆔 {{ snap.user.get('user_id') }}</div>
+    {% if snap.user.get('username') %}<div class="muted" style="margin-top:7px">@{{ snap.user.get('username') }}</div>{% endif %}
+  </div>
+
+  <div class="quick-menu">
+    <a href="#demo" class="quick-item"><span>🎁</span><b>Demo Status</b></a>
+    <a href="#premium" class="quick-item"><span>💎</span><b>My Premium</b></a>
+    <a href="#regular-plans" class="quick-item"><span>💳</span><b>Regular Plans</b></a>
+    <a href="#lifetime-plans" class="quick-item"><span>♾️</span><b>Lifetime Plans</b></a>
+  </div>
+
+  <div class="grid" id="premium">
+    <div class="card">
+      <h3>💎 Regular Premium</h3>
+      {% if snap.regular_active %}
+        <div class="good"><b>ACTIVE — ₹{{ snap.regular_active[1] }}</b></div>
+        <p>Valid until:<br><b>{{ snap.regular_active[3]|dt }}</b></p>
+      {% elif snap.regular_latest %}
+        <div class="bad"><b>{{ snap.regular_latest[4]|upper }}</b></div>
+        <p>Last plan: ₹{{ snap.regular_latest[1] }}<br>{{ snap.regular_latest[3]|dt }}</p>
+      {% else %}
+        <div class="muted">Regular Premium active नाही.</div>
+      {% endif %}
+    </div>
+
+    <div class="card" id="demo">
+      <h3>🎁 Demo</h3>
+      {% if snap.demo %}
+        {% if snap.demo.get('removed') %}
+          <div class="muted"><b>Demo Complete</b></div>
+        {% elif snap.demo.get('joined_at') %}
+          <div class="warn"><b>Demo Started</b></div>
+        {% else %}
+          <div class="warn"><b>Demo Pending</b></div>
+        {% endif %}
+        <p class="muted">Duration: {{ snap.demo.get('duration_minutes','—') }} min{% if snap.demo.get('remove_at') %}<br>Ends: {{ snap.demo.get('remove_at')|dt }}{% endif %}</p>
+      {% else %}
+        <div class="muted">Demo अजून घेतलेला नाही.</div>
+      {% endif %}
+    </div>
+
+    <div class="card full">
+      <h3>♾️ BBC / Album / Mom + Real Mom Son Lifetime</h3>
+      {% set products=snap.lifetime|map(attribute=0)|list %}
+      <div class="{{ 'good' if 'bbc' in products else 'muted' }}">{{ '✅' if 'bbc' in products else '❌' }} BBC Premium — Lifetime</div>
+      <div class="{{ 'good' if 'album' in products else 'muted' }}" style="margin-top:7px">{{ '✅' if 'album' in products else '❌' }} Album Premium — Lifetime</div>
+      <div class="{{ 'good' if 'momson1' in products else 'muted' }}" style="margin-top:7px">{{ '✅' if 'momson1' in products else '❌' }} Mom — Lifetime</div>
+      <div class="{{ 'good' if 'momson2' in products else 'muted' }}" style="margin-top:7px">{{ '✅' if 'momson2' in products else '❌' }} Real Mom Son — Lifetime</div>
+      <div class="muted" style="margin-top:10px">Lifetime access हा Regular ₹150/₹300 planपासून वेगळा आहे.</div>
+    </div>
+
+    {% if snap.blocked %}
+    <div class="card full">
+      <div class="bad"><b>🚫 Bot access restricted</b></div>
+      <p class="muted">Support साठी Adminशी संपर्क करा.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <h2 class="section" id="all-plans">💎 सर्व Plans एकाच Dashboard वर</h2>
+  <div class="plans">
+  {% for code, title in [('regular_150','₹150 Marathi • 30 Days'),('regular_300','₹300 12 Groups • Website 30 Days (Bot direct 45)'),('album_275','₹275 Album • Lifetime'),('bbc_399','₹399 BBC • Lifetime'),('combo_550','₹550 BBC + Album • Lifetime'),('combo_750','₹750 Mom + Real Mom Son + BBC + Album • Lifetime')] %}
+    <div class="plan"><b>{{ title }}</b><a class="btn" href="{{url_for('portal_plan',code=code)}}">QR</a></div>
+  {% endfor %}
+  {% for payload,title in [('single289','₹289 Mom Son Single Collection'),('offer649','₹649 12 Groups • New 6 Months')] %}
+    <div class="plan"><b>{{title}}</b><a class="btn" href="https://t.me/{{bot_username}}?start={{payload}}">Bot QR</a></div>
+  {% endfor %}
+  </div>
+  <div class="limited-note">₹750 = 3 Collections / 4 Paid Groups. Mom + Real Mom Son हा Paid Access आहे.</div>
+
+  <h2 class="section" id="regular-plans">💳 Regular Plans</h2>
+  <div class="plans">
+    {% for code in ['regular_150','regular_300'] %}
+      {% set p=plans[code] %}
+      <div class="plan">
+        <div><b>₹{{ p.amount }} — {{ p.title }}</b><div class="muted">{{ p.validity }}</div></div>
+        <a class="btn" href="{{ url_for('portal_plan',code=code) }}">Plan पाहा</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="section" id="lifetime-plans">♾️ BBC / Album / Mom + Real Mom Son Lifetime</h2>
+  <div class="plans">
+    {% for code in ['album_275','bbc_399','combo_550','combo_750'] %}
+      {% set p=plans[code] %}
+      <div class="plan">
+        <div><b>₹{{ p.amount }} — {{ p.title }}</b><div class="muted">{{ p.validity }}</div></div>
+        <a class="btn life" href="{{ url_for('portal_plan',code=code) }}">Lifetime Plan</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="limited-note">🔒 या Websiteवर फक्त User options आहेत. Admin controls, User ID search, validity edit, revoke/remove किंवा group management उपलब्ध नाही.</div>
+
+  <a class="btn alt" href="https://t.me/{{ bot_username }}">🤖 Telegram Bot User Menu उघडा</a>
+</div>
+</body>
+</html>

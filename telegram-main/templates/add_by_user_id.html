@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Add by User ID · Premium Admin{% endblock %}
+{% block content %}
+<div class="title"><div><h1>➕ Add by User ID</h1><p>Manual Plan Activation (above) grants validity. Group invite delivery (below) does not grant Premium validity.</p></div><a class="btn" href="{{url_for('access_groups')}}">🛡️ Access &amp; Groups</a></div>
+<div class="card">
+  <h2>✅ ACTIVATE Plan by User ID — Manual</h2>
+  <p>₹150 = Marathi (30 days). ₹300 = 12 Groups (45 days), including Guy, Paid Mix, Role Play, Spa and the other registered ₹300 groups. They <b>do not</b> get separate individual expiry.</p>
+  <p>Mom, Real Mom Son, BBC and Album are separate Lifetime products. None are a free bonus of ₹300/₹649.</p>
+  <form method="post" action="{{url_for('activate_plan')}}">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    <input type="hidden" name="step" value="review">
+    <input type="number" name="user_id" min="1" value="{{selected_user}}" placeholder="Telegram User ID" required>
+    <select name="plan_code" required>
+      <option value="regular_150">₹150 • Marathi • 30 Days</option>
+      <option value="regular_300">₹300 • ALL 12 Groups • 45 Days</option>
+      <option value="mom_only">Mom — Lifetime</option>
+      <option value="real_mom_son_only">Real Mom Son — Lifetime</option>
+      <option value="bbc_399">BBC — Lifetime</option>
+      <option value="album_275">Album — Lifetime</option>
+      <option value="combo_550">BBC + Album — Lifetime</option>
+      <option value="combo_750">Mom + Real Mom Son + BBC + Album — Lifetime</option>
+    </select>
+    <button>🔎 Review User &amp; Selected Plan</button>
+  </form>
+  <p class="muted">Confirm on the next page. Manual grants change access only, never the payment ledger or revenue. New users must start the bot first.</p>
+</div>
+<div class="card"><h2>📨 Group Invite Delivery by User ID (not plan activation)</h2><form method="post"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input name="user_id" inputmode="numeric" placeholder="Telegram User ID" value="{{selected_user}}" required><select name="mode"><option value="150">🟦 ₹150 Bundle</option><option value="300">🟪 ₹300 Full Bundle</option><option value="one">📨 One Group Invite ONLY — No Validity</option></select><select name="chat_id"><option value="">Select group when using One Group</option>{% for r in chats %}<option value="{{r[0]}}">₹{{r[1]}} · {{r[2] or ('@'+r[3] if r[3] else r[0])}}</option>{% endfor %}</select><button>Queue Add by User ID</button></form><p class="muted">For bundles, the bot uses all ACTIVE registered groups allowed by that scope. It tries existing membership, personal direct add/link, then bot invite delivery.</p></div>
+<div class="card tablewrap"><h2>Recent queued actions</h2><table><tr><th>ID</th><th>User ID</th><th>Status</th><th>Created</th><th>Completed</th><th>Result</th></tr>{% for r in actions %}<tr><td>#{{r[0]}}</td><td>{{r[1]}}</td><td>{{r[2]}}</td><td>{{r[3]|dt}}</td><td>{{r[4]|dt}}</td><td class="wrap">{{r[5]}}</td></tr>{% else %}<tr><td colspan="6" class="muted">No web Add-by-ID actions yet.</td></tr>{% endfor %}</table></div>
+<div class="card tablewrap"><h2>Add by User ID history</h2><table><tr><th>User ID</th><th>Group</th><th>Scope</th><th>Method</th><th>Status</th><th>Detail</th><th>When</th></tr>{% for r in history %}<tr><td>{{r[0]}}</td><td>{{r[1]}}</td><td>₹{{r[2]}}</td><td>{{r[3]}}</td><td>{{r[4]}}</td><td class="wrap">{{r[5]}}</td><td>{{r[6]|dt}}</td></tr>{% else %}<tr><td colspan="7" class="muted">No completed manual-add history yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

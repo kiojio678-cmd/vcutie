@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070914">
+  <title>{{ plan.title }} • Premium Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='user_site.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="site-shell checkout-shell">
+    <header class="topbar"><a class="back-link" href="{{ url_for('user_site_dashboard') }}">← Back</a><div class="brand compact"><span class="brand-mark">✦</span><div><strong>PREMIUM HUB</strong><small>Secure checkout</small></div></div><span class="secure-pill"><i></i> Secure</span></header>
+
+    <section class="checkout-hero {{ 'checkout-life' if plan.family=='lifetime' else 'checkout-regular' }}">
+      <span class="eyebrow">{{ 'LIFETIME PREMIUM' if plan.family=='lifetime' else 'REGULAR PREMIUM' }}</span>
+      {% if code=='regular_300' %}
+        <h1>💎 ₹300 — FULL PREMIUM</h1>
+        <div class="checkout-feature-stack"><strong>🔥 11 PREMIUM GROUPS</strong><span>🎬 Premium Videos + Exclusive Collections</span><span>⭐ All Main Groups In One Plan</span></div>
+      {% elif code=='regular_150' %}
+        <h1>₹150 — Marathi Premium</h1><p>🎬 Marathi Premium Collection</p>
+      {% elif code=='album_275' %}
+        <h1>📂 ₹275 — Album Premium</h1><p>9000+ Videos • Lifetime Access ♾️</p>
+      {% elif code=='bbc_399' %}
+        <h1>🎬 ₹399 — BBC Premium</h1><p>881 Videos • 76 GB Collection • Lifetime Access ♾️</p>
+      {% elif code=='combo_750' %}
+        <h1>💎 ₹750 — Mom + Real Mom Son + BBC + Album</h1><p>3 Collections • 4 Paid Groups • Lifetime ♾️ • No Free Bonus</p>
+      {% else %}
+        <h1>💥 ₹550 — BBC + Album Combo</h1><p>दोन्ही Premium Groups • Lifetime Access ♾️</p>
+      {% endif %}
+    </section>
+
+    <section class="checkout-grid">
+      <article class="qr-card">
+        <div class="card-heading"><span>01</span><div><b>Scan & Pay</b><small>या planचा fixed QR</small></div></div>
+        <div class="qr-frame"><img class="qr" src="{{ url_for('user_site_qr',code=code) }}" alt="₹{{ plan.amount }} payment QR"></div>
+        <div class="pay-exact"><span>PAY EXACTLY</span><strong>₹{{ plan.amount }}</strong>{% if upi_id %}<small>UPI: {{ upi_id }}</small>{% endif %}</div>
+      </article>
+
+      <article class="order-card">
+        <div class="card-heading"><span>02</span><div><b>Order Summary</b><small>Payment करण्यापूर्वी तपासा</small></div></div>
+        <div class="order-row"><span>Plan</span><strong>{{ plan.title }}</strong></div>
+        <div class="order-row"><span>Amount</span><strong>₹{{ plan.amount }}</strong></div>
+        <div class="order-row"><span>Type</span><strong>{{ 'Lifetime ♾️' if plan.family=='lifetime' else 'Regular Premium' }}</strong></div>
+        {% if plan.family!='lifetime' %}<div class="order-row"><span>Membership validity</span><strong>{{ plan.validity }}</strong></div>{% endif %}
+        <div class="order-note">✅ हा plan intent तुमच्या verified Telegram IDवर save केला आहे.</div>
+        <div class="step-list"><div><b>1</b><span>वरील QR scan करून payment करा.</span></div><div><b>2</b><span>Payment screenshot save करा.</span></div><div><b>3</b><span>Botमध्ये screenshot पाठवा.</span></div></div>
+        <a class="cta cta-fire wide" href="https://t.me/{{ bot_username }}">📤 OPEN BOT & SEND SCREENSHOT</a>
+        <a class="text-link" href="{{ url_for('user_site_dashboard') }}">← दुसरा plan निवडा</a>
+      </article>
+    </section>
+
+    <div class="checkout-trust">🔒 Secure Telegram-linked checkout • तुमची Telegram ID manually टाकण्याची गरज नाही.</div>
+  </main>
+</body>
+</html>

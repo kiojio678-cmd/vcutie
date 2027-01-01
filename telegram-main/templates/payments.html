@@ -1,0 +1,71 @@
+{% extends 'base.html' %}{% block title %}Payments &amp; Manual Lifetime Entries{% endblock %}{% block content %}
+<div class="title"><div><h1>💳 Payments &amp; Manual Entry</h1><p>Regular payments आणि Mom / Real Mom Son / BBC / Album Lifetime payments वेगळे ठेवले आहेत.</p></div>
+<div><a class="btn" href="?status=pending">Pending</a> <a class="btn" href="?status=all">All</a> <a class="btn" href="{{url_for('activate_plan')}}">✅ Add Access by User ID</a></div></div>
+<div class="grid">
+  <div class="card">
+    <h2>➕ Manually Add Lifetime Payment</h2>
+    <p>हा फॉर्म <b>Pending</b> payment तयार करतो. प्रत्यक्ष पैसे मिळाले असल्याची खात्री करून खाली <b>Approve &amp; Activate</b> दाबा. तोपर्यंत Revenue व Access वाढणार नाही.</p>
+    <form method="post" action="{{url_for('manual_lifetime_payment_create')}}">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+      <label for="manual_life_uid">Customer Telegram User ID</label>
+      <input id="manual_life_uid" type="number" name="user_id" min="1" placeholder="e.g. 123456789" required>
+      <label for="manual_life_plan">Plan / Paid Access</label>
+      <select id="manual_life_plan" name="plan_code" required>
+      {% for code,p in manual_lifetime_plans.items() %}
+        <option value="{{code}}">{{p.title}}{% if p.amount %} • listed ₹{{p.amount}}{% else %} • amount set by Admin{% endif %}</option>
+      {% endfor %}
+      </select>
+      <label for="manual_life_amount">Amount actually received (₹)</label>
+      <input id="manual_life_amount" name="amount" type="number" min="0.01" max="100000" step="0.01" placeholder="Enter actual payment amount" required>
+      <label for="manual_life_reference">Unique UPI Transaction / Receipt Reference</label>
+      <input id="manual_life_reference" name="reference" maxlength="100" minlength="6" placeholder="UTR / transaction reference" required>
+      <label for="manual_life_note">Optional Note</label>
+      <input id="manual_life_note" name="note" maxlength="180" placeholder="e.g. manual UPI confirmation">
+      <button type="submit">🧾 Save as PENDING (No Access Yet)</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>🔒 Manual Grant ≠ Payment Received</h2>
+    <p>ग्राहकाला पैसे नोंदवल्याशिवाय Paid Access द्यायचा असेल, तर <b>Activate Plan by User ID</b> वापरा. अशा Grant ची Revenue मध्ये नोंद होणार नाही.</p>
+    <p>Mom Only आणि Real Mom Son Only यांची स्वतंत्र विक्री किंमत निश्चित नाही. त्यामुळे Payment Entry मध्ये प्रत्यक्ष मिळालेली रक्कम Admin ने स्वतः टाकायची आहे.</p>
+    <p>₹150/₹300 च्या Regular Payment Approval साठी खालील स्वतंत्र यादी वापरा. ₹499 Renewal सार्वजनिक Main Page वर दाखवला जाणार नाही.</p>
+    <a class="btn" href="{{url_for('activate_plan')}}">✅ Activate by User ID</a>
+    <a class="btn" href="{{url_for('lifetime_plans')}}">♾️ Lifetime Access History</a>
+  </div>
+</div>
+<div class="card tablewrap">
+  <h2>♾️ Lifetime Payments — Manual &amp; QR</h2>
+  <table><thead><tr><th>ID</th><th>User ID</th><th>Username</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Status</th><th>When</th><th>Details</th><th>Review</th></tr></thead><tbody>
+  {% for r in lifetime_rows %}
+  <tr>
+    <td>#{{r[0]}}</td><td><a href="{{url_for('user_detail',user_id=r[1])}}">{{r[1]}}</a></td><td>{{r[2]}}</td><td>{{manual_lifetime_plans[r[3]].title if r[3] in manual_lifetime_plans else r[3]}}</td>
+    <td>₹{{'%.2f'|format(r[4])}}</td><td>{{r[5]}}</td><td>{{r[6]}}</td><td>{{r[7]|dt}}</td><td>{{r[8]}}</td>
+    <td>
+    {% if r[0] in processing_ids %}<b>⏳ Review Queued</b>
+    {% elif r[6]=='pending' and r[8] and r[8].startswith('manual_web_payment |') %}
+      <form class="inline" method="post" action="{{url_for('manual_lifetime_payment_review',pid=r[0],decision='approve')}}" onsubmit="return confirm('Confirm the payment was RECEIVED, and activate paid Lifetime access for User {{r[1]}}?')">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button>✅ Approve &amp; Activate</button>
+      </form>
+      <form class="inline" method="post" action="{{url_for('manual_lifetime_payment_review',pid=r[0],decision='reject')}}" onsubmit="return confirm('Reject payment #{{r[0]}}?')">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="danger">Reject</button>
+      </form>
+    {% elif r[6]=='pending' %}Verify in Telegram Admin
+    {% else %}—{% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="10">No Lifetime payments in this filter.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+<div class="card tablewrap"><h2>💳 Regular Payments (₹150 / ₹300 etc.)</h2>
+  <table><thead><tr><th>ID</th><th>User</th><th>Username</th><th>Amount</th><th>Plan</th><th>Reference</th><th>Status</th><th>Created</th><th>Validity</th><th>Action</th></tr></thead><tbody>
+  {% for r in rows %}
+  <tr>{% for x in r %}<td>{{x}}</td>{% endfor %}<td>
+  {% if r[6]=='pending' or r[8]=='pending' %}
+  <form class="inline" method="post" action="{{url_for('payment_action',pid=r[0],decision='approve')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button>Approve</button></form>
+  <form class="inline" method="post" action="{{url_for('payment_action',pid=r[0],decision='reject')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="danger">Reject</button></form>
+  {% endif %}
+  </td></tr>
+  {% else %}<tr><td colspan="10">No Regular payments in this filter.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

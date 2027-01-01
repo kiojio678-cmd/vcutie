@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}<div class="title"><div><h1>Dashboard</h1><p>Railway local data + Turso validity</p></div><a class="btn" href="{{url_for('features')}}">All Features</a></div><div class="metrics">
+<div class="metric"><b>{{stats.users}}</b><span>Total Users</span></div><div class="metric"><b>{{stats.active}}</b><span>Active Premium</span></div><div class="metric"><b>{{stats.expiring}}</b><span>Expiring 7d</span></div><div class="metric"><b>{{stats.expired}}</b><span>Expired</span></div><div class="metric"><b>₹{{'%.0f'|format(stats.revenue)}}</b><span>Total Approved Revenue</span></div><div class="metric"><b>{{stats.pending_payments}}</b><span>Pending Payments</span></div><div class="metric"><b>{{stats.open_support}}</b><span>Open Support</span></div><div class="metric"><b>{{stats.redeem_unused}}</b><span>Unused Codes</span></div></div>
+<div class="quick"><a href="{{url_for('validity_control')}}">📅 Validity Control</a><a href="{{url_for('access_groups')}}">🛡️ Access &amp; Groups</a><a href="{{url_for('add_by_user_id')}}">➕ Add by User ID</a><a href="{{url_for('activate_plan')}}">✅ Activate Plan by User ID</a><a href="{{url_for('subscriptions',segment='150')}}">₹150 Users</a><a href="{{url_for('subscriptions',segment='300')}}">₹300 Users</a><a href="{{url_for('payments')}}">💳 Payments + Manual Entry</a><a href="{{url_for('broadcasts')}}">Broadcast</a><a href="{{url_for('redeem')}}">Create Code</a><a href="{{url_for('members')}}">Members</a></div>
+<div class="card tablewrap"><h2>💎 All Plans • Single Dashboard</h2>
+<p>₹750 Lifetime = Mom + Real Mom Son, BBC, Album (3 collections / 4 paid groups). Free Mom Son Bonus is OFF.</p>
+<table><tr><th>Amount</th><th>Plan</th><th>Validity / Access</th></tr>
+<tr><td>₹150</td><td>Marathi Only</td><td>30 days</td></tr>
+<tr><td>₹289</td><td>Mom Son Single Collection</td><td>Manual fulfilment</td></tr>
+<tr><td>₹300</td><td>12 Premium Groups</td><td>30+15 days for new direct purchase</td></tr>
+<tr><td>₹649</td><td>12 Groups New Member</td><td>6 months (offer controlled separately)</td></tr>
+<tr><td>₹275</td><td>Album</td><td>Lifetime</td></tr>
+<tr><td>₹399</td><td>BBC</td><td>Lifetime</td></tr>
+<tr><td>₹550</td><td>BBC + Album</td><td>Lifetime</td></tr>
+<tr><td>₹750</td><td>Mom + Real Mom Son + BBC + Album</td><td>Lifetime • 4 paid groups</td></tr>
+</table><p><a class="btn" href="{{url_for('activate_plan')}}">✅ Activate Any Plan by User ID</a> <a class="btn" href="{{url_for('lifetime_plans')}}">Manage Lifetime Payments / Grants</a> <a class="btn" href="{{url_for('broadcasts')}}">Main Channel Offers</a></p></div>
+<div class="card tablewrap"><h2>Recent subscriptions</h2><table><tr><th>User ID</th><th>Name</th><th>Username</th><th>Plan</th><th>End</th><th>Status</th></tr>{% for r in recent %}<tr>{% for x in r %}<td>{{x}}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endblock %}

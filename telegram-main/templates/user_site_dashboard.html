@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070914">
+  <title>Premium Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='user_site.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="site-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div><strong>PREMIUM HUB</strong><small>Telegram linked account</small></div>
+      </div>
+      <span class="secure-pill"><i></i> Secure</span>
+    </header>
+
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR PREMIUM DASHBOARD</span>
+        <h1>नमस्कार, {{ snap.user.get('first_name') or 'Premium User' }} 👋</h1>
+        <p>तुमचे Demo, Premium Access आणि Plans — सगळं एका clean dashboard मध्ये.</p>
+        <div class="identity-row">
+          <span class="identity-chip">🆔 {{ snap.user.get('user_id') }}</span>
+          {% if snap.user.get('username') %}<span class="identity-chip soft">@{{ snap.user.get('username') }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="hero-orb"><span>💎</span><b>Premium</b><small>Access Hub</small></div>
+    </section>
+
+    <nav class="quick-grid" aria-label="Quick navigation">
+      <a href="#status"><span>⚡</span><b>Status</b><small>Access overview</small></a>
+      <a href="#all-plans"><span>💎</span><b>All Plans</b><small>8 public plans</small></a>
+      <a href="#lifetime-plans"><span>♾️</span><b>Lifetime</b><small>BBC / Album</small></a>
+      <a href="https://t.me/{{ bot_username }}"><span>🤖</span><b>Telegram</b><small>Open bot</small></a>
+    </nav>
+
+
+    <section id="all-plans" class="section-block">
+      <div class="section-head"><div><span class="section-kicker">EVERY PLAN IN ONE PLACE</span><h2>💎 All Membership Plans</h2></div><span class="section-line"></span></div>
+      <div class="plan-grid regular-grid" style="gap:12px">
+        {% for pcode, ptitle in [('regular_150','₹150 • Marathi • 30 Days'),('regular_300','₹300 • 12 Groups • Website 30 Days (Bot direct 45)'),('album_275','₹275 • Album • Lifetime'),('bbc_399','₹399 • BBC • Lifetime'),('combo_550','₹550 • BBC + Album • Lifetime'),('combo_750','₹750 • Mom + Real Mom Son + BBC + Album • Lifetime')] %}
+        <article class="purchase-card standard-card" style="padding:16px">
+          <h3 style="font-size:17px;margin:0 0 12px">{{ ptitle }}</h3>
+          <a class="cta cta-blue" href="{{ url_for('user_site_plan',code=pcode) }}">QR / Payment →</a>
+        </article>
+        {% endfor %}
+        {% for payload, ptitle in [('single289','₹289 • Mom Son Single Collection'),('offer649','₹649 • 12 Groups • New 6 Months')] %}
+        <article class="purchase-card standard-card" style="padding:16px">
+          <h3 style="font-size:17px;margin:0 0 12px">{{ ptitle }}</h3>
+          <a class="cta cta-blue" href="https://t.me/{{ bot_username }}?start={{ payload }}">Open Bot QR →</a>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="card-label">₹750 चे चारही Groups Paid आहेत. ₹649 मध्ये अतिरिक्त Mom + Real Mom Son मोफत नाहीत.</p>
+    </section>
+
+    <section id="status" class="section-block">
+      <div class="section-head"><div><span class="section-kicker">ACCOUNT</span><h2>My Access</h2></div><span class="section-line"></span></div>
+      <div class="status-grid">
+        <article class="status-card premium-status">
+          <div class="card-icon">💎</div>
+          <div class="status-body">
+            <span class="card-label">REGULAR PREMIUM</span>
+            {% if snap.regular_active %}
+              <h3 class="status-good">ACTIVE — ₹{{ snap.regular_active[1] }}</h3>
+              <p>Valid until <strong>{{ snap.regular_active[3]|dt }}</strong></p>
+            {% elif snap.regular_latest %}
+              <h3 class="status-bad">{{ snap.regular_latest[4]|upper }}</h3>
+              <p>Last plan ₹{{ snap.regular_latest[1] }} • {{ snap.regular_latest[3]|dt }}</p>
+            {% else %}
+              <h3>Not Active</h3><p>Premium access सुरू करण्यासाठी खाली plan निवडा.</p>
+            {% endif %}
+          </div>
+        </article>
+
+        <article class="status-card demo-status">
+          <div class="card-icon">🎁</div>
+          <div class="status-body"><span class="card-label">FREE DEMO</span>
+            {% if snap.demo %}
+              {% if snap.demo.get('removed') %}<h3>Demo Complete</h3>
+              {% elif snap.demo.get('joined_at') %}<h3 class="status-warn">Demo Started</h3>
+              {% else %}<h3 class="status-warn">Demo Pending</h3>{% endif %}
+              <p>{% if snap.demo.get('remove_at') %}Ends {{ snap.demo.get('remove_at')|dt }}{% else %}Demo status linked with your Telegram account.{% endif %}</p>
+            {% else %}<h3>Available</h3><p>तुम्ही अजून Demo घेतलेला नाही.</p>{% endif %}
+          </div>
+        </article>
+
+        <article class="status-card lifetime-status full-card">
+          <div class="card-icon">♾️</div>
+          <div class="status-body">
+            <span class="card-label">LIFETIME ACCESS</span>
+            {% set products=snap.lifetime|map(attribute=0)|list %}
+            <div class="access-pills">
+              <span class="access-pill {{ 'on' if 'bbc' in products else 'off' }}">{{ '✓' if 'bbc' in products else '×' }} BBC Premium</span>
+              <span class="access-pill {{ 'on' if 'album' in products else 'off' }}">{{ '✓' if 'album' in products else '×' }} Album Premium</span>
+              <span class="access-pill {{ 'on' if 'momson1' in products else 'off' }}">{{ '✓' if 'momson1' in products else '×' }} Mom</span>
+              <span class="access-pill {{ 'on' if 'momson2' in products else 'off' }}">{{ '✓' if 'momson2' in products else '×' }} Real Mom Son</span>
+            </div>
+            <p>Lifetime plans हे Regular ₹150 / ₹300 plansपासून पूर्णपणे वेगळे आहेत.</p>
+          </div>
+        </article>
+        {% if snap.blocked %}<article class="status-card danger-card full-card"><div class="card-icon">🚫</div><div class="status-body"><span class="card-label">ACCOUNT NOTICE</span><h3>Bot Access Restricted</h3><p>Support साठी Adminशी संपर्क करा.</p></div></article>{% endif %}
+      </div>
+    </section>
+
+    <section id="regular-plans" class="section-block">
+      <div class="section-head"><div><span class="section-kicker">POPULAR PLANS</span><h2>Regular Premium</h2></div><span class="section-line"></span></div>
+      <div class="plan-grid regular-grid">
+        {% set p150=plans['regular_150'] %}
+        <article class="purchase-card standard-card">
+          <div class="plan-top"><div><span class="plan-family">MARATHI PREMIUM</span><h3>₹150 — Marathi Premium</h3></div><span class="price-bubble">₹150</span></div>
+          <ul class="feature-list"><li>🎬 Marathi Premium Collection</li><li>⚡ Fast Premium Access</li><li>🤖 Telegram-linked account</li></ul>
+          <a class="cta cta-blue" href="{{ url_for('user_site_plan',code='regular_150') }}">VIEW ₹150 PLAN <span>→</span></a>
+        </article>
+
+        {% set p300=plans['regular_300'] %}
+        <article class="purchase-card featured-card">
+          <div class="best-ribbon">🔥 BEST VALUE</div>
+          <div class="plan-top"><div><span class="plan-family gold-text">FULL PREMIUM</span><h3>💎 ₹300 — FULL PREMIUM</h3></div><span class="price-bubble hot">₹300</span></div>
+          <div class="headline-stack">
+            <strong>🔥 12 PREMIUM GROUPS</strong>
+            <span>🎬 Premium Videos + Exclusive Collections</span>
+            <span>⭐ All Main Groups In One Plan</span>
+          </div>
+          <a class="cta cta-fire" href="{{ url_for('user_site_plan',code='regular_300') }}">🔥 UNLOCK 12 GROUPS — ₹300</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="lifetime-plans" class="section-block lifetime-section">
+      <div class="section-head"><div><span class="section-kicker">ONE-TIME ACCESS</span><h2>BBC / Album Lifetime</h2></div><span class="section-line"></span></div>
+      <div class="plan-grid lifetime-grid">
+        <article class="purchase-card life-card album-card">
+          <div class="life-icon">📂</div><span class="plan-family">ALBUM PREMIUM</span><h3>₹275 — Album Premium</h3>
+          <div class="life-meta"><b>9000+ Videos</b><span>Lifetime Access ♾️</span></div>
+          <a class="cta cta-purple" href="{{ url_for('user_site_plan',code='album_275') }}">GET ALBUM — ₹275</a>
+        </article>
+        <article class="purchase-card life-card bbc-card">
+          <div class="life-icon">🎬</div><span class="plan-family">BBC PREMIUM</span><h3>₹399 — BBC Premium</h3>
+          <div class="life-meta"><b>881 Videos • 76 GB</b><span>Lifetime Access ♾️</span></div>
+          <a class="cta cta-purple" href="{{ url_for('user_site_plan',code='bbc_399') }}">GET BBC — ₹399</a>
+        </article>
+        <article class="purchase-card life-card combo-card full-card">
+          <div class="combo-badge">MOST SAVING</div>
+          <div class="combo-layout"><div><span class="plan-family gold-text">BBC + ALBUM COMBO</span><h3>💥 ₹550 — Lifetime Combo</h3><p>BBC + Album दोन्ही Premium Groups एका planमध्ये.</p></div><div class="saving-box"><small>Separate</small><del>₹674</del><strong>₹550</strong></div></div>
+          <div class="combo-features"><span>🎬 BBC Premium</span><span>📂 Album Premium</span><span>♾️ Lifetime Access</span></div>
+          <a class="cta cta-gold" href="{{ url_for('user_site_plan',code='combo_550') }}">💥 GET COMBO — ₹550</a>
+        </article>
+        <article class="purchase-card life-card combo-card full-card">
+          <div class="combo-badge">NEW LIFETIME COMBO</div>
+          <div class="combo-layout"><div><span class="plan-family gold-text">MOM + REAL MOM SON + BBC + ALBUM</span><h3>💎 ₹750 — 3 Collections / 4 Groups • Lifetime</h3><p>3 Collections: Mom + Real Mom Son, BBC, Album • 4 Paid Groups • No Free Bonus</p></div><div class="saving-box"><small>Combo</small><strong>₹750</strong></div></div>
+          <div class="combo-features"><span>🎬 BBC</span><span>📂 Album</span><span>💝 Mom</span><span>💝 Real Mom Son</span><span>♾️ Lifetime</span></div>
+          <a class="cta cta-gold" href="{{ url_for('user_site_plan',code='combo_750') }}">💎 GET COMBO — ₹750</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="trust-strip"><div>🔐 <b>Secure Telegram-linked access</b><span>No manual ID entry</span></div><div>⚡ <b>Quick plan selection</b><span>Correct QR for every plan</span></div><div>🧾 <b>Account-based status</b><span>Demo + Premium in one place</span></div></section>
+
+    <footer class="site-footer"><span>Premium Hub</span><small>Your Telegram-linked premium account</small><a href="https://t.me/{{ bot_username }}">🤖 Open Telegram Bot</a></footer>
+  </main>
+</body>
+</html>

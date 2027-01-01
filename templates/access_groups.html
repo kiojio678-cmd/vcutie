@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Access & Groups · Premium Admin{% endblock %}
+{% block content %}
+<div class="title"><div><h1>🛡️ Access &amp; Groups</h1><p>Paid chat registry and live access repair. Telegram API work is executed by the Railway bot process.</p></div><a class="btn" href="{{url_for('add_by_user_id')}}">➕ Add by User ID</a></div>
+<div class="grid"><div class="card"><h2>Register / verify a paid chat</h2><form method="post" action="{{url_for('access_group_register')}}">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+<button type="submit" disabled hidden aria-hidden="true" style="display:none"></button>
+<label for="group-chat-id">Private group ID</label>
+<input id="group-chat-id" name="chat_id" inputmode="text" pattern="-[1-9][0-9]{0,18}" placeholder="-1001234567890" required>
+<p class="muted">Make the bot an admin with Invite Users. Enter the ID, then click one button to register the group.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px">
+{% for code,title in [(300,'₹300 Full Combo'),(100,'100+ days'),(499,'₹499 Renewal'),(649,'₹649 New'),(-1,'₹499 / ₹649'),(-4,'₹499 / ₹649 / 100+')] %}
+<button type="submit" name="plan_scope" value="{{code}}" title="{{scope_labels[code]}}">＋ {{title}}</button>
+{% endfor %}
+</div>
+<details style="margin-top:12px"><summary>Other group options</summary>
+{% for code in [-2,-3,-5,150] %}
+<button type="submit" name="plan_scope" value="{{code}}" style="margin-top:8px">＋ {{scope_labels[code]}}</button>
+{% endfor %}
+</details>
+</form>
+<p class="muted">A slash means either option qualifies. Full Combo includes ₹499 and ₹649. The 100+ rule requires more than 100 days remaining when a customer requests access.</p>
+<p class="muted">Eligible customers can use /mygroups. To change an existing rule, send /setgroup CHAT_ID 499 649 to the bot in private.</p></div>
+<div class="card"><h2>Check / fix one paid user</h2><form method="post" action="{{url_for('access_fix_user')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input name="user_id" inputmode="numeric" placeholder="Telegram User ID" required><button>Check &amp; Fix Missing Access</button></form><p class="muted">Validity is checked first. Missing eligible groups are approved or personal invite links are created.</p></div></div>
+<div class="card tablewrap"><h2>Paid access chat registry</h2><table><tr><th>Status</th><th>Scope</th><th>Title</th><th>Chat ID</th><th>Type</th><th>Members Tracked</th><th>Last Verified</th><th>Notes</th><th>Action</th></tr>{% for r in rows %}<tr><td>{% if r[5] %}<span class="pill ok">ACTIVE</span>{% else %}<span class="pill">DISABLED</span>{% endif %}</td><td>{{scope_labels.get(r[1],r[1])}}</td><td>{{r[2] or ('@'+r[3] if r[3] else '—')}}</td><td><code>{{r[0]}}</code></td><td>{{r[4]}}</td><td>{{r[8]}}</td><td>{{r[6]|dt}}</td><td>{{r[7]}}</td><td>{% if r[5] and not (r[7] or '').startswith('Core ') %}<form method="post" action="{{url_for('access_group_disable',chat_id=r[0])}}" onsubmit="return confirm('Disable this paid access group?')"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="danger small">Disable</button></form>{% elif not r[5] %}<form method="post" action="{{url_for('access_group_register')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="chat_id" value="{{r[0]}}"><input type="hidden" name="plan_scope" value="{{r[1]}}"><button class="small">Re-verify</button></form>{% else %}<span class="muted">Core</span>{% endif %}</td></tr>{% else %}<tr><td colspan="9" class="muted">No access groups registered.</td></tr>{% endfor %}</table></div>
+<div class="card tablewrap"><h2>Recent web access actions</h2><table><tr><th>ID</th><th>Kind</th><th>User</th><th>Status</th><th>Created</th><th>Completed</th><th>Result</th></tr>{% for r in actions %}<tr><td>#{{r[0]}}</td><td>{{r[1]}}</td><td>{{r[2] or '—'}}</td><td>{{r[3]}}</td><td>{{r[4]|dt}}</td><td>{{r[5]|dt}}</td><td class="wrap">{{r[6]}}</td></tr>{% else %}<tr><td colspan="7" class="muted">No queued web access actions.</td></tr>{% endfor %}</table></div>
+{% endblock %}
