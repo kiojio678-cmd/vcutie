@@ -1,0 +1,11 @@
+Build: New-only Backup Channel Membership Auto-Verify
+Date: 2026-10-16
+
+Existing users snapshot: users + subscriptions already present on the persistent Railway local DB when BACKUP_CHANNEL_REQUIRED first becomes 1. They bypass the backup-channel membership gate forever. Snapshot persists across app restarts while retaining the volume.
+New users (including Indian Masala): /start -> membership check -> if not joined show JOIN and fallback VERIFY. New join event including 1-use invites -> bot reads Telegram get_chat_member -> automatic verified DM + resumes prior start intent. Missed event -> throttled pending queue; restart-safe.
+Admin: /backupjoinstats gives counts and observed join IDs; no private broadcast from Main Channel.
+ENV: BACKUP_CHANNEL_REQUIRED=1, BACKUP_CHANNEL_NEW_USERS_ONLY=1, BACKUP_CHANNEL_AUTO_VERIFY=1, BACKUP_CHANNEL_ID=-1004419682776, MAIN_CHANNEL_BACKUP_LINK=https://t.me/+nV0FWY0l_icxMjRl, BACKUP_GROUP_LINK same, BACKUP_CHANNEL_VERIFY_POLL_SECONDS=15, BACKUP_CHANNEL_POLL_BATCH_SIZE=15, MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=0, DAILY_CONTENT_UPDATE_ENABLED=0.
+
+Start: python main.py
+Old Turso pairing and local DB: unchanged. Do NOT replace the database.
+Offline tests: 155 passed in current source tree. Live Railway and Telegram not accessed.

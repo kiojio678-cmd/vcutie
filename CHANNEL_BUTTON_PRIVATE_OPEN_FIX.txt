@@ -1,0 +1,25 @@
+MAIN CHANNEL BUTTON FIX - 2026-09-07
+====================================
+
+Problem fixed:
+- Older build used callback_data on Main Channel FREE DEMO / GET PREMIUM buttons.
+- Clicking those buttons could execute the bot UI inside the Channel/Group and show Language/Demo screens publicly.
+
+New behavior:
+1. Main Channel post buttons are URL deep links:
+   - FREE DEMO -> https://t.me/<BOT_USERNAME>?start=demo
+   - GET PREMIUM -> https://t.me/<BOT_USERNAME>?start=premium
+2. Clicking a Main Channel button opens the bot PRIVATE chat.
+3. First-time users may see Telegram's START button. After START, the requested Demo/Premium flow continues.
+4. If language is not selected, language is chosen privately first, then the requested flow continues.
+5. Demo already completed -> FREE DEMO routes to the existing one-demo purchase flow.
+6. Active paid user clicking FREE DEMO -> My Premium/status instead of another free demo.
+7. Old callback buttons left on previous channel posts are blocked from showing user UI publicly after redeploy.
+8. Private auto-broadcast messages keep normal callback buttons because they are already inside the user's private bot chat.
+
+Railway variable (optional because default is already Marathipaidbot):
+BOT_USERNAME=Marathipaidbot
+
+Existing required variables:
+MAIN_CHANNEL_ID=-1004356868649
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1

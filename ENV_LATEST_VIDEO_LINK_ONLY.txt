@@ -1,0 +1,17 @@
+# Railway > Service > Variables > RAW editor: UPDATE these existing keys.
+# Do not delete existing BOT_TOKEN, Turso, paid plans, payment, or other keys.
+MAIN_CHANNEL_ID=-1004467940950
+INDIAN_MASALA_CHAT_ID=-1004467940950
+INDIAN_MASALA_MAIN_GROUP_LINK=https://t.me/+r-4i3dIK0O9jZDY1
+SUB_GROUP_ID=-1004329754790
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=0
+
+# Optional: set the REAL private Sub Group invite link if available.
+# SUB_GROUP_INVITE_LINK=https://t.me/+YOUR_REAL_SUB_GROUP_LINK
+
+# IMPORTANT: after making the ONE-TIME Latest Video Link post in /panel,
+# the bot will display the actual Main Channel message_id, e.g. 1234.
+# Add SUB_GROUP_LATEST_LINK_POST_ID with that REAL ID in Railway Variables.
+# Do NOT use a guessed ID. The bot can otherwise recover a pinned matching
+# latest-link post, but the explicit ID is more reliable across deployments.
+# SUB_GROUP_LATEST_LINK_POST_ID=<REAL_MESSAGE_ID_FROM_BOT>

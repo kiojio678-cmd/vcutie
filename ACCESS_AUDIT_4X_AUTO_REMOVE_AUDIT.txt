@@ -1,0 +1,24 @@
+ACCESS AUDIT 4X AUTO REMOVE - IMPLEMENTATION AUDIT
+==================================================
+
+Implemented cumulatively on top of BOT_300_PLAN_PRIORITY_FINAL.
+
+Checks:
+- ACCESS_AUDIT_AUTO_ENABLED default ON
+- 4 IST schedule slots configured
+- Active Demo classification occurs before auto-remove categories
+- Live Telegram get_chat_member re-check occurs before removal
+- Admin/Bot roles are skipped
+- Auto categories: no_record, wrong_plan, revoked
+- Expired paid safety remains +7 days + Admin approval
+- Mom son paid + album (paid) remain excluded from Access Audit
+- Removed membership is marked left in group_members
+- Admin receives automatic run report
+- Self-test expects all 4 persistent Access Audit jobs
+- Python syntax compile passed
+
+Latest sales UX also preserved/updated:
+- Rs300 Full Premium / All Access is the primary full-width recommended choice
+- Rs150 is explicitly described as one Marathi group only
+- Sales screen does not advertise a validity duration
+- Active paid users continue to route to actual validity/status instead of sales flow

@@ -1,0 +1,31 @@
+MAIN CHANNEL LANGUAGE + PAID CUSTOMER RULES
+===========================================
+
+Final behavior added:
+1. Main Channel buttons:
+   - FREE DEMO -> opens private bot with ?start=demo
+   - GET PREMIUM -> opens private bot with ?start=premium
+   - भाषा / Language -> opens private bot with ?start=language
+
+2. Language:
+   - Marathi is the prominent first language choice.
+   - Hindi and English remain available.
+   - New/legacy users without a saved language choose language before Demo/Premium.
+   - Existing users can change language from the channel or Premium status screen.
+
+3. Active paid customer + FREE DEMO:
+   - Demo is disabled while Premium is active.
+   - No Demo invite/timer is created or consumed.
+   - Bot shows active Premium plan, expiry, and remaining validity instead.
+
+4. Active paid customer + GET PREMIUM:
+   - Purchase/payment screen is NOT shown.
+   - Bot shows My Premium with plan, start, expiry, and remaining validity.
+
+5. Non-paid / expired users:
+   - Demo and Premium purchase behavior remains available under the existing rules.
+   - Completed single-demo users continue to the Premium purchase flow.
+
+6. Main Channel broadcast policy is unchanged:
+   - Active paid users are skipped from promotional private broadcast.
+   - Free, expired, removed/revoked and other reachable non-active-paid users remain eligible.

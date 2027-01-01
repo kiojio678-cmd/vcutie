@@ -1,0 +1,17 @@
+ACCESS AUDIT - 4 TIMES PER HOUR
+================================
+Default schedule: every 15 minutes (4x per hour).
+
+Railway optional variables:
+ACCESS_AUDIT_AUTO_ENABLED=1
+ACCESS_AUDIT_AUTO_INTERVAL_MINUTES=15
+
+Rules preserved:
+- Active paid access: keep.
+- Active Demo: keep.
+- Admin/Bot: skip.
+- Clear no-record / wrong-plan / revoked unauthorized access: live re-check then auto-remove.
+- Legitimately expired paid customer: keep existing +7 day + Admin approval removal workflow.
+- Audit exclusions remain unchanged (Mom son paid + album paid).
+
+The repeating job starts shortly after bot startup and then repeats every 15 minutes.

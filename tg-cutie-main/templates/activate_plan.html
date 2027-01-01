@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Activate Plan by User ID{% endblock %}{% block content %}
+<div class="title"><div><h1>✅ Activate Plan by User ID</h1><p>Admin-only Manual Activation • ₹150/₹300 bundles and separate Lifetime products • no automatic payment approval</p></div><a class="btn" href="{{url_for('dashboard')}}">← Dashboard</a></div>
+<div class="card"><p>🔒 <b>Admin-only:</b> This is a manual access grant. It does not collect money, create a payment receipt or count as revenue. All paid screenshots still need separate verification.</p>
+<form method="post" action="{{url_for('activate_plan')}}">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="step" value="review">
+<label for="target_user">Telegram User ID</label><input id="target_user" name="user_id" type="number" min="1" value="{{requested_uid}}" placeholder="e.g. 123456789" required>
+<label for="target_plan">Select Plan</label><select id="target_plan" name="plan_code" required>
+{% for code,p in plans.items() %}<option value="{{code}}">{{p.title}}</option>{% endfor %}</select>
+<button type="submit">🔎 Review User &amp; Plan</button>
+</form><p class="muted">₹499 Renewal is not shown on public main pages; it remains available here only for eligible existing members. Guy/Paid Mix/Role Play/Spa are included in the ₹300 Full Bundle; they do not have separate paid validity. ₹289 still requires manual fulfilment.</p></div>
+{% if draft and selected_plan and user %}
+<div class="card" style="border:2px solid #e2b46a;margin-top:16px">
+<h2>⚠️ Confirm before activating</h2>
+<p><b>User:</b> {{user.name}} {% if user.username %}(@{{user.username}}){% endif %} — <code>{{user.id}}</code></p>
+<p><b>Selected Plan:</b> {{selected_plan.title}}</p>
+<p><b>Current Premium:</b> {% if user.active %}₹{{user.active[0]}} active until {{user.active[1]|dt}}{% else %}No active regular plan{% endif %}</p>
+<p><b>Lifetime:</b> {{user.lifetime|join(', ') if user.lifetime else 'None'}}</p>
+<p><b>Action:</b> Manual activation; existing same-plan regular validity may be extended. <b>Not a payment approval</b>.</p>
+<form method="post" action="{{url_for('activate_plan')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="step" value="confirm"><input type="hidden" name="nonce" value="{{draft.nonce}}"><button>✅ CONFIRM ACTIVATE THIS USER</button> <a class="btn" href="{{url_for('activate_plan')}}">Cancel</a></form>
+</div>
+{% endif %}
+<div class="card tablewrap"><h2>📋 Recent Activation Actions</h2><table><thead><tr><th>Action</th><th>User ID</th><th>Status</th><th>Requested</th><th>Processed</th><th>Plan / Result</th></tr></thead><tbody>
+{% for a in actions %}<tr><td>#{{a[0]}}</td><td><a href="{{url_for('user_detail',user_id=a[1])}}">{{a[1]}}</a></td><td>{{a[2]}}</td><td>{{a[3]|dt}}</td><td>{{a[4]|dt}}</td><td style="white-space:normal">{{a[5]}}</td></tr>{% else %}<tr><td colspan="6">No activations yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

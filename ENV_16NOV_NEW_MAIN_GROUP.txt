@@ -1,0 +1,8 @@
+# These are SELECTIVE updates, not a replacement for existing Railway Variables.
+INDIAN_MASALA_CHAT_ID=-1004427802629
+INDIAN_MASALA_MAIN_GROUP_LINK=https://t.me/+B5mxnuv72Qc2MjQ1
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=0
+MOMSON_BONUS_ENABLED=0
+# MAIN_CHANNEL_ID: change only if this group is your intended publishing destination.
+MAIN_CHANNEL_ID=-1004427802629
+# Only set MAIN_CHANNEL_ID as above when posts should go INSIDE the new group.

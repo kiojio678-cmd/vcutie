@@ -1,0 +1,18 @@
+Build: Telegram Backup Channel personal one-time join, only new bot users.
+Source: telegrambot_NewUsersOnly_AutoVerify_BackupChannel.zip.
+Changes:
+- BackupChannelJoinGate creates per-user short-lived Telegram invite links
+  with member_limit=1 for PRIVATE bot join prompts (not the public channel CTA).
+- Tracks issued links in Railway local DB and revokes links after confirmed use.
+- Auto-verifies using getChatMember on chat_member event and 15s poll fallback.
+- Never confuses public shared backup links with bot-issued personal links.
+- Old users in frozen legacy-user snapshot bypass the join gate.
+- Indian Masala new-user deep-links are resumed after confirmed membership.
+- Adds backupjoinstats issued/used/revoked counts.
+- Existing Turso and Railway volume paths unchanged; no migration/reset.
+- No channel-to-private automatic broadcast.
+- env_example_final.txt duplicate Backup Channel variables removed.
+Enable with BACKUP_CHANNEL_ONE_TIME_LINKS=1 and TTL seconds optional.
+CAUTION: Telegram member_limit=1 is simultaneous-member limit, so true
+one-use behavior relies on Bot API revocation; errors/offline delay it.
+Offline validation only. NOT deployed or live Telegram-tested.

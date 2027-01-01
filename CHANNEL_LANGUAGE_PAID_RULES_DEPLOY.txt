@@ -1,0 +1,27 @@
+RAILWAY DEPLOY
+==============
+
+Replace the current bot Python file with:
+final_demo_bot_group_v9_final_railway.py
+
+Keep existing Railway variables. Confirm these are present:
+MAIN_CHANNEL_ID=-1004356868649
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=1
+BOT_USERNAME=Marathipaidbot
+
+Then Redeploy.
+
+IMPORTANT TEST
+==============
+Create a NEW Main Channel post through /panel -> Broadcast Center -> Post to Main Channel.
+Old Telegram posts keep their old button markup.
+
+Expected new Main Channel buttons:
+FREE DEMO
+GET PREMIUM
+भाषा / Language
+
+Test with:
+A) Free user: Demo -> Demo flow; Get Premium -> plans.
+B) Active paid user: Demo -> Premium validity (no demo); Get Premium -> Premium validity.
+C) Language button -> private bot language picker with Marathi first.

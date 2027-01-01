@@ -1,0 +1,58 @@
+Indian Masala - SIMPLE VIDEO POST LINK v16 (22 NOV 2026)
+
+NEW: ONE COPY-LINK, ONE CAPTION, ONE CONFIRM. No /demoselect command needed.
+
+HOW TO POST (OLD MAIN BOT PRIVATE CHAT)
+1. Existing PRIVATE Storage Group -1004430701682 has a full video + original caption.
+2. In Telegram, long-press THAT VIDEO and choose Copy Link.
+   Example ONLY: https://t.me/c/4430701682/1234
+3. Paste that message link DIRECTLY into your OLD Main Bot's private chat.
+   You do not need /panel, /demoselect, or to re-upload the full video.
+4. OLD Bot asks for PHOTO with short caption, OR caption-only text.
+5. Send Photo + attached short Caption, OR plain Caption text.
+6. Old Bot shows native Preview. Press Confirm / POST TO SUB GROUP.
+7. In Sub Group, only the Photo/Caption (or text Caption) plus the
+   existing Main Channel Plan/Payment/Demo Buttons and WATCH FULL DEMO appear.
+   The PRIVATE Storage Group link itself will NOT appear on the public post.
+8. Customer clicks WATCH FULL DEMO and opens the NEW @Newdemovideobot.
+   New Bot sends the same stored full video WITH ORIGINAL CAPTION.
+
+OLD MAIN BOT RAILWAY Variables (also keep your existing variables unchanged):
+SUB_GROUP_ID=-1004399323204
+DEMO_STORAGE_GROUP_ID=-1004430701682
+DEMO_ASSISTANT_USERNAME=Newdemovideobot
+DEMO_GROUP_POST_ADMIN_IDS=5218050237,803653538,5227872013
+
+NEW DEMO BOT Variables (ALREADY CONFIGURED, DO NOT CHANGE):
+DEMO_STORAGE_GROUP_ID=-1004430701682
+DEMO_POST_GROUP_ID=0
+
+IMPORTANT:
+- The new Demo Bot must be Admin in the private Storage Group.
+- For videos uploaded while New Bot was Admin, the New Bot auto-registers
+  source video as ID g<message_number>.
+- For old videos that were uploaded BEFORE the New Bot was Admin, reply to
+  that video inside Storage Group with /savegroupdemo (without an ID), ONCE,
+  so it is registered. Then paste its Copy Link in OLD Main Bot.
+- The POST LINK from a different group is rejected; only the one configured
+  in DEMO_STORAGE_GROUP_ID is accepted.
+- The Main Bot's existing Payment, Turso, Membership and main-channel
+  broadcast code remains unchanged. Manual post only.
+- Old /demoselect g123, /democlear and /demopatchstatus remain optional.
+- Native Main Bot /panel and Broadcast > Sub Group Posts continue to work.
+- The exact main app registration is already inserted BEFORE run_polling().
+- Native Main Bot Admin is controlled by ADMIN_CHAT_ID, so this posting
+  shortcut should be used with that same MAIN ADMIN Telegram account.
+- These are OFFLINE code/tests; Railway/Telegram live publication unverified.
+
+GITHUB DEPLOY:
+  Full ZIP: upload the CONTENTS of its vcutie-main folder to the root of
+  existing GitHub Repository (do not upload the zip itself as a single file).
+  Small ZIP: replace ONLY root old_main_demo_link.py and root
+  final_demo_bot_group_v9_final_railway.py and commit.
+  Do NOT upload backup sqlite databases or token secrets.
+
+TRIAL:
+  Copy link from a single test video stored while @Newdemovideobot was
+  Admin in storage group, paste link into OLD Bot private DM, send text-only
+  caption, check Preview, Confirm, then open WATCH from another account.

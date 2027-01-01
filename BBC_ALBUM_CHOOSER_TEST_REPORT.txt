@@ -1,0 +1,20 @@
+Release: BBC and Album Product -> Demo/Purchase chooser
+Date: 2026-10-17
+Source: telegrambot_FINAL_BBC_Album275_Activate_Demo_ByID.zip
+
+Customer UI:
+- BBC ₹399 button opens: Demo (7 minutes) / Purchase (₹399)
+- Album ₹275 button opens: Demo (7 minutes) / Purchase (₹275)
+- User menu Demo Center (Marathi preserved), GET PREMIUM, lifetime catalog, regular QR page shortcuts
+- QR page back button returns to product chooser
+- After Demo invite / eligibility message, Purchase button is available
+- Old callback links remain supported
+- No new ENV variables
+
+Testing:
+python -m py_compile final_demo_bot_group_v9_final_railway.py: succeeded
+python -m unittest discover -s tests -q: 199 tests passed (15.199 seconds)
+New isolated product-choice tests: 11 passed
+ZIP integrity: verified by zipfile.testzip()
+
+WARNING: Tests are offline. Railway deployment, real Telegram group joins, and real payment verification have not been tested.

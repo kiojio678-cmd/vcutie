@@ -1,0 +1,21 @@
+Release: Backup Demo Join Manual Verification + SQLite dirty-index conflict repair
+Date: 2026-10-17
+
+- When a NEW user requests Marathi / BBC / Album / Indian Masala Demo:
+  show JOIN BACKUP CHANNEL and I HAVE JOINED BACKUP buttons.
+- No background auto-DM/auto-resume after backup join.
+- Pressing I HAVE JOINED checks real Telegram membership and resumes exactly
+  the requested eligible Demo.
+- Existing users in original Railway legacy snapshot remain exempt.
+- Existing purchase, premium payments, lifetime permanent protections,
+  Turso credentials and daily backups unchanged.
+- One-use invites still get revoked on join event or manual verification.
+- Rebuilt user_member_dirty source triggers with an explicit UPSERT conflict
+  handler to avoid IntegrityError UNIQUE failures on repeated updates.
+
+Command: PYTHONPATH=. python -m unittest discover -s tests -v
+Result: 213 offline tests passed (includes new manual gate and trigger tests).
+Additional: py_compile passed.
+
+NOT RUN: real Telegram membership/admin-permissions checks, Railway deployment,
+Turso network writes, real Demo join handling. Verify with a new test account.

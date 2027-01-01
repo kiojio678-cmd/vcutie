@@ -1,0 +1,30 @@
+ACCESS AUDIT INBOX - FINAL
+==========================
+
+Auto Access Audit interval: every 15 minutes (4 times/hour).
+
+Admin Panel -> Access & Groups -> Audit Inbox
+
+Inbox behavior:
+- Every automatic audit run is saved in the persistent access_audit_inbox table.
+- Shows run date/time, removed count, failure count, no-record, wrong-plan, revoked and active-demo protected counts.
+- Open an individual inbox row to see its detailed audit report.
+- Refresh and Clear Read buttons included.
+- Keeps latest 500 audit runs.
+
+Immediate Admin alert:
+- Sent only when an unauthorized/unpaid membership was auto-removed OR an auto-remove/live-check failed.
+- Alert contains an OPEN AUDIT INBOX button.
+- Clean runs are stored quietly in the inbox to avoid 96 normal messages/day.
+
+Safety rules remain:
+- Active paid: keep.
+- Active demo: keep/protected.
+- Admin/Bot: skip.
+- Clearly unauthorized/no-record/wrong-plan/revoked: live re-check then auto-remove.
+- Legitimately expired paid users: existing expiry +7 days + Admin approval rule remains.
+
+Railway:
+- No new variable is required for Audit Inbox.
+- Keep ACCESS_AUDIT_AUTO_INTERVAL_MINUTES=15 if already present. Code default is 15.
+- Replace final_demo_bot_group_v9_final_railway.py and redeploy.

@@ -1,0 +1,143 @@
+# EXAMPLE ONLY. Preserve your existing live values in Railway Variables.
+# Never commit a real token, password, session or .env file.
+BOT_TOKEN=YOUR_BOT_TOKEN
+ADMIN_CHAT_ID=YOUR_NUMERIC_TELEGRAM_ADMIN_ID
+GROUP_CHAT_ID=YOUR_NUMERIC_DEMO_AND_150_GROUP_ID
+PREMIUM_MAIN_CHAT_ID=YOUR_NUMERIC_300_CHANNEL_ID
+BOT_NAME=Premium Group Access
+BOT_USERNAME=YOUR_BOT_USERNAME
+UPI_ID=yourmerchant@upi
+PAYMENT_AMOUNT=300
+MERCHANT_NAME=Your Merchant Name
+QR_FILE_150=payment_qr_150.jpg
+QR_FILE_300=payment_qr_300.jpg
+QR_FILE_RENEWAL=payment_qr_renewal.jpg
+PREMIUM_DAYS=30
+REDEEM_150_DAYS=30
+REDEEM_300_DAYS=30
+UPGRADE_150_TO_300_AMOUNT=150
+# For a Main Channel post, attach the FREE DEMO / GET PREMIUM / BACKUP buttons.
+# MAIN_CHANNEL_BACKUP_LINK overrides BACKUP_GROUP_LINK for channel posts.
+# The channel invite below is the new one supplied by the owner; verify it.
+MAIN_CHANNEL_BACKUP_LINK=https://t.me/+nV0FWY0l_icxMjRl
+# NEW ONLY: first enabled start snapshots users already in Railway DB.
+# They will never be required to join. New users see join requirement
+# ONLY when they select a Demo. Membership is verified after they tap
+# I HAVE JOINED BACKUP; joining alone never auto-starts a Demo.
+BACKUP_CHANNEL_REQUIRED=1
+BACKUP_CHANNEL_NEW_USERS_ONLY=1
+BACKUP_CHANNEL_GATE_SCOPE=demo
+BACKUP_CHANNEL_AUTO_VERIFY=0
+BACKUP_CHANNEL_ID=-1004419682776
+BACKUP_GROUP_LINK=https://t.me/+nV0FWY0l_icxMjRl
+BACKUP_CHANNEL_VERIFY_POLL_SECONDS=15
+BACKUP_CHANNEL_POLL_BATCH_SIZE=15
+# Private bot chats: a DIFFERENT temporary join URL for each new user,
+# member_limit=1. Once their join is confirmed, the bot revokes its URL.
+# The public Main Channel post still uses its shared static URL (above).
+BACKUP_CHANNEL_ONE_TIME_LINKS=1
+BACKUP_CHANNEL_INVITE_TTL_SECONDS=900
+# Crucial: channel posts must NOT direct-message users.
+MAIN_CHANNEL_AUTO_BROADCAST_ENABLED=0
+DAILY_CONTENT_UPDATE_ENABLED=0
+# Keep existing support, invite links, paid chat registry and optional credentials.
+
+# Personal-account follow-up for pending join requests in the paid Marathi group.
+# PERSONAL_SESSION must be a Telethon StringSession for YOUR personal Telegram account.
+# That personal account must be an Admin in JOIN_REQUEST_DM_CHAT_ID.
+TELEGRAM_API_ID=YOUR_TELEGRAM_API_ID
+TELEGRAM_API_HASH=YOUR_TELEGRAM_API_HASH
+PERSONAL_SESSION=YOUR_TELETHON_STRING_SESSION
+JOIN_REQUEST_DM_CHAT_ID=-1003913703210
+JOIN_REQUEST_DM_DELAY_SECONDS=10
+JOIN_REQUEST_DM_SCAN_SECONDS=30
+JOIN_REQUEST_DM_MAX_PER_RUN=20
+JOIN_REQUEST_DM_AUTO_START=1
+# 0 = message every still-pending requester once; 1 = skip users with active paid validity.
+JOIN_REQUEST_DM_SKIP_ACTIVE_PAID=1
+
+# SAME service for bot and website, with a mounted persistent volume.
+# /data is an example. Use your actual mount path.
+DATABASE_BACKEND=turso
+BOT_DATA_DIR=/data
+RAILWAY_LOCAL_DB=/data/railway_local.db
+REQUIRE_PERSISTENT_VOLUME=1
+TURSO_DATABASE_URL=libsql://YOUR-DATABASE-YOUR-ORG.turso.io
+TURSO_AUTH_TOKEN=YOUR_RAW_READ_WRITE_DATABASE_TOKEN
+TURSO_SYNC_INTERVAL=30
+TURSO_MAX_REPLICA_AGE=120
+TURSO_ALLOW_EMPTY_DATABASE=0
+LITE_CLOUD_MODE=1
+ACCESS_AUDIT_AUTO_ENABLED=1
+ACCESS_AUDIT_AUTO_INTERVAL_MINUTES=15
+# Safe initial default. Admin Panel -> Access & Groups may override it from saved settings.
+ACCESS_AUDIT_AUTO_REMOVE_ENABLED=0
+ACCESS_AUDIT_RECENT_PAID_PROTECT_MINUTES=15
+LOCAL_BACKUP_KEEP=28
+
+WEB_ADMIN_ENABLED=1
+# Recovery-only upload page when an already paired Turso has NO Railway local DB.
+# The bot does not run until a matching full .db.bundle.zip is restored.
+RECOVERY_PORTAL_ENABLED=1
+RECOVERY_MAX_UPLOAD_MB=128
+ADMIN_WEB_USERNAME=your_username
+ADMIN_WEB_PASSWORD=YOUR_LONG_RANDOM_PASSWORD
+ADMIN_WEB_SECRET=YOUR_RANDOM_SECRET_MINIMUM_32_CHARACTERS
+
+# Railway provides PORT and RAILWAY_VOLUME_MOUNT_PATH. Start: python main.py
+# The old TURSO_REPLICA_PATH is NOT the active writable file in this build.
+
+# Indian Masala request-demo / follow-up additions.
+# Prefer these variables to hardcoded links in outgoing messages.
+INDIAN_MASALA_DEMO_LINK=https://t.me/Marathipaidbot?start=indianmasala_demo
+# MAIN_CHANNEL_BACKUP_LINK and BACKUP_GROUP_LINK are defined above.
+# Optional new Main Group URL (left empty so the retired invite never resurfaces):
+INDIAN_MASALA_MAIN_GROUP_LINK=
+JOIN_REQUEST_DM_TEXT=
+JOIN_REQUEST_DEMO_PAYLOAD=indianmasala_demo
+FOLLOWUP_DAILY_MAX_PER_USER=2
+FOLLOWUP_MAX_DEMO_AGE_DAYS=7
+FOLLOWUP_MAX_PER_RUN=2000
+FOLLOWUP_BOT_DELAY_SECONDS=0.08
+FOLLOWUP_30M_SECONDS=1800
+
+# Separate BBC / Album Lifetime plan family
+LIFETIME_BBC_CHAT_ID=-1004305251087
+LIFETIME_ALBUM_CHAT_ID=-1004242344769
+QR_FILE_LIFETIME_ALBUM_275=payment_qr_album_275.png
+QR_FILE_LIFETIME_BBC_399=payment_qr_bbc_399.png
+QR_FILE_LIFETIME_COMBO_550=payment_qr_combo_550.png
+# User website / Telegram Mini App
+USER_WEB_ENABLED=1
+# Full HTTPS route. Example: https://your-service.up.railway.app/portal/open
+USER_WEB_URL=
+USER_WEB_AUTH_MAX_AGE_SECONDS=86400
+
+
+# Separate normal user website (PRIMARY; no visible login / no Mini App required)
+USER_SITE_ENABLED=1
+# Example using the SAME Railway service/database:
+# USER_SITE_BASE_URL=https://your-service.up.railway.app/user/open
+USER_SITE_BASE_URL=
+# 32+ random characters. If blank, ADMIN_WEB_SECRET is used as fallback.
+USER_SITE_SECRET=
+# Bot-generated link stays valid for 15 minutes; the verified browser session then persists.
+USER_SITE_TOKEN_TTL_SECONDS=900
+
+# Dedicated user-only public domain (no https://)
+USER_SITE_DOMAIN=
+USER_SITE_ENABLED=1
+# Optional; USER_SITE_DOMAIN overrides this when set.
+USER_SITE_BASE_URL=
+
+# Expired regular-plan access grace before guarded automatic removal
+EXPIRED_REMOVAL_GRACE_HOURS=36
+
+# Permanent Demo termination + invite link safety
+# Admin System Center has one-click revoke; default morning revoke is 06:00 IST.
+INVITE_REVOKE_DAILY_ENABLED=0
+INVITE_REVOKE_DAILY_TIME=06:00
+
+# This example deliberately has ONE value for each BACKUP_CHANNEL_* variable.
+# The numeric BACKUP_CHANNEL_ID and backup invitation URL are different values.
+# Add the bot as an administrator with the Invite Users permission.

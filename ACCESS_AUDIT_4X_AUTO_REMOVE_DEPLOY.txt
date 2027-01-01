@@ -1,0 +1,40 @@
+ACCESS AUDIT 4X AUTO REMOVE - DEPLOY
+===================================
+
+DEFAULT SCHEDULE (IST)
+09:10
+13:10
+17:10
+21:10
+
+AUTO REMOVE RULES
+=================
+AUTO REMOVE after live Telegram membership re-check:
+- No Premium record / unpaid unauthorized member
+- Wrong-plan access (example: active Rs150 user inside Rs300-only chat)
+- Revoked / cancelled access
+
+NEVER AUTO REMOVE
+=================
+- Active paid Rs150 / Rs300 member with correct access
+- Active Demo user (Demo chat only)
+- Admin / Bot accounts
+- Legitimately expired paid customer: existing +7 full days + Admin approval rule stays active
+- Review-needed ambiguous records
+
+CURRENT ACCESS AUDIT EXCLUSIONS STAY UNCHANGED
+==============================================
+- Mom son paid
+- album (paid)
+
+RAILWAY OPTIONAL VARIABLES
+==========================
+ACCESS_AUDIT_AUTO_ENABLED=1
+ACCESS_AUDIT_AUTO_TIMES=09:10,13:10,17:10,21:10
+
+No new variable is required if the defaults above are acceptable.
+
+After deploy, Railway logs should show:
+Access Audit auto clean: ON - 4 times/day
+
+Admin receives a report after each automatic run.
